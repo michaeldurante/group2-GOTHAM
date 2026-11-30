@@ -29,22 +29,26 @@ pip install -e '.[dev,docs]'
 ## Usage
 
 After installation, you can run daneel from the command line:
-
+### Transit
 ```bash
-daneel -i <input_file> --transit [--output lightcurve.png] [-s] [-e]
+daneel -i <input_file> --transit [--output lightcurve.png] [-s]
 ```
+<!-- ### Gan
+```bash
+daneel -i <input_file> --dream [--output lightcurve.png] [-s]
+``` -->
 The package daneel requires an input parameter file (YAML format) containing the properties of the exoplanet, from these parameters it returns several outputs like transit, detection and atmosphere analysis.\
 In the current version of the package only the detection of the exoplanet (transit) is implemented; stay tuned for future versions.
 
-### Command-line options
+### Command-line options (and optional commands)
 
 - `-i, --input`: Input parameter file (required)
 - `-t, --transit`: Generate a transit light curve from the YAML input
 - `-d, --detect`: Reserved for the course detection exercise
 - `-a, --atmosphere`: Reserved for the course atmosphere exercise
 - `-o, --output`: Output path for the transit plot (default: `lc.png`)
-- `-s, --show`: Display the light curve instead of only saving it
-- `-e, --estimate`: Give a quick estimate of the flux at transit. Works only with --show
+- `-s, --show`: Display the light curve instead of only saving it (--transit only)
+    - est: Print an estimate of the depth of the transit
 
 ### Examples
 
@@ -56,7 +60,7 @@ daneel -i examples/params.yaml --transit --output lightcurve.png
 daneel -i examples/params.yaml --transit --output lightcurve.png --show
 
 # Run exoplanet detection and give estimate of the flux at transit
-daneel -i examples/params.yaml --transit -o lightcurve.png --show --estimate
+daneel -i examples/params.yaml --transit -o lightcurve.png --show est
 
 # Run atmospheric characterization
 daneel -i examples/params.yaml --detect

@@ -83,4 +83,4 @@ class TransitClass:
         # Quick, approximate transit depth for an un-darkened stellar disc.
         for planet in self.planets_data:
             estimate = planet['params'].rp**2
-            print(f"Planet '{planet['name']}': Estimate of transit depth = {1 - estimate:.4f}")
+            print(f"Planet '{planet['name']}': Estimate of transit depth = {1 - estimate:.4f}") 
