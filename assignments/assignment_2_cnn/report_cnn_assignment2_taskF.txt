@@ -1,27 +1,145 @@
-Configuration 1: Default
+########################################
+Configuration 1: (Default)
 
+Features extraction
+- Three blocks: 64,128,256
+- kernel_size=3
+- Dropout: 0.3,0.3,0.4
 
+Classification head
+- Three layers: 512,256,128
+- Dropout: 0.2
 
-Configuration 2:
+Optimizer:
+- Learning rate: 0.0005
+- Focal loss: gamma 2.5 alpha 0.75
 
+Results:
+  AUC-ROC: 0.8763
+  Accuracy (optimal threshold=0.5944): 0.8519 (85.19%)
+
+With optimal threshold:
               precision    recall  f1-score   support
 
-  Non-Planet     0.8696    0.8421    0.8556        95
-      Planet     0.8454    0.8723    0.8586        94
+  Non-Planet     0.8526    0.8526    0.8526        95
+      Planet     0.8511    0.8511    0.8511        94
 
 
-Confusion Matrix: (threshold = 0.282)
+
+Confusion Matrix: (threshold = 0.594)
 		  TRUE	     PREDICTED
-		Non Planet - Non Planet :		80 (42.3 %)
-		Non Planet - Planet:			15 (7.9 %)
-		Planet     - Non Planet: 		12 (6.3 %)
-	   	Planet     - Planet:			82 (43.4 %)
+		Non Planet - Non Planet :		81 (42.9 %)
+		Non Planet - Planet:			14 (7.4 %)
+		Planet     - Non Planet: 		14 (7.4 %)
+	   	Planet     - Planet:			80 (42.3 %)
 
 
 
+########################################
+Configuration 2: 
+
+Features extraction
+- Three blocks: 32,64,128
+- kernel_size=3
+- Dropout: 0.35,0.35,0.45
+
+Classification head
+- One layer: 64
+- Dropout: 0.5
+
+Optimizer:
+- Learning rate: 0.0005
+- Focal loss: gamma 2.5 alpha 0.75
+
+
+Results:
+  AUC-ROC: 0.8560
+  Accuracy (optimal threshold=0.5611): 0.8148 (81.48%)
+
+With optimal threshold:
+              precision    recall  f1-score   support
+
+  Non-Planet     0.7778    0.8842    0.8276        95
+      Planet     0.8642    0.7447    0.8000        94
+
+Confusion Matrix: (threshold = 0.738)
+		  TRUE	     PREDICTED
+		Non Planet - Non Planet :		83 (43.9 %)
+		Non Planet - Planet:			12 (6.3 %)
+		Planet     - Non Planet: 		23 (12.2 %)
+	   	Planet     - Planet:			71 (37.6 %)
+
+
+
+########################################
 Configuration 3:
 
+Features extraction
+- Four blocks: 32,64,128,256
+- kernel_size=7,5,3,3
+- Dropout: 0.25,0.25,0.3,0.4
+
+Classification head
+- Two layers: 128,64
+- Dropout: 0.3
+
+Optimizer:
+- Learning rate: 0.0005
+- Focal loss: gamma 2.5 alpha 0.75
 
 
+Results:
+  AUC-ROC: 0.9177
+  Accuracy (optimal threshold=0.2547): 0.8995 (89.95%)
 
+With optimal threshold:
+              precision    recall  f1-score   support
+
+  Non-Planet     0.9318    0.8632    0.8962        95
+      Planet     0.8713    0.9362    0.9026        94
+
+
+Confusion Matrix: (threshold = 0.594)
+		  TRUE	     PREDICTED
+		Non Planet - Non Planet :		82 (43.9 %)
+		Non Planet - Planet:			13 (6.9 %)
+		Planet     - Non Planet: 		6 (3.2 %)
+	   	Planet     - Planet:			88 (46.6 %)
+
+
+########################################
 Configuration 4:
+
+Features extraction
+- Three blocks: 64,128,256
+- kernel_size= 5,3,3
+- Dropout: 0.3,0.3,0.4
+
+Classification head
+- Two layers: 256,64
+- Dropout: 0.35
+
+Optimizer:
+- Learning rate: 0.0001
+- Focal loss: gamma 3.0 alpha 0.80
+
+
+Results:
+  AUC-ROC: 0.8494
+  Accuracy (optimal threshold=0.6585): 0.8042 (80.42%)
+
+With optimal threshold:
+              precision    recall  f1-score   support
+
+  Non-Planet     0.7736    0.8632    0.8159        95
+      Planet     0.8434    0.7447    0.7910        94
+
+
+
+Confusion Matrix: (threshold = 0.594)
+		  TRUE	     PREDICTED
+		Non Planet - Non Planet :		82 (43.4 %)
+		Non Planet - Planet:			13 (6.9 %)
+		Planet     - Non Planet: 		24 (12.7 %)
+	   	Planet     - Planet:			70 (37 %)
+
