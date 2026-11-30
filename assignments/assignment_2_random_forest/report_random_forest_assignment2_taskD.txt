@@ -1,0 +1,87 @@
+#################################
+n_estimators: 100	max_depth: 10
+
+OOB Score: 0.7871
+AUC-ROC: 0.9085
+Accuracy @0.4048: 0.8730 (87.30%)
+
+Classification report (optimal threshold):
+
+            	precision    	recall 	    f1-score   	support
+
+Non-Planet      0.9733      	0.7684       0.8588        95
+Planet          0.8070      	0.9787       0.8846        94 
+
+	Confusion Matrix (threshold = 0.405)
+		  TRUE	     PREDICTED
+		Non Planet - Non Planet :		73 (38.6%)
+		Non Planet - Planet:			22 (11.6 %)
+		Planet     - Non Planet: 		2 (1.1%)
+	   	Planet     - Planet:			92 (48.7%)
+
+
+
+#################################
+n_estimators:	70	max_depth: 15
+
+OOB Score: 0.8071
+AUC-ROC: 0.9142
+Accuracy @0.4714: 0.8677 (86.77%)
+
+Classification report (optimal threshold):
+
+            	precision    	recall 	    f1-score   	support
+
+  Non-Planet     0.9487     	0.7789      0.8555        95
+      Planet     0.8108     	0.9574      0.8780        94
+
+	Confusion Matrix (threshold = 0.471)
+		  TRUE	     PREDICTED
+		Non Planet - Non Planet :              74 (39.2%)
+		Non Planet - Planet:                   21 (11.1 %)
+		Planet     - Non Planet: 	       4 (2.1%)
+	   	Planet     - Planet:	               90 (47.6%)
+
+
+
+#################################
+n_estimators: 325	max_depth: 20
+
+OOB Score: 0.8129
+AUC-ROC: 0.8998
+Accuracy @0.3640: 0.8624 (86.24%)
+
+Classification report (optimal threshold):
+
+            	precision    	recall 	    f1-score   	support
+
+  Non-Planet     0.9859      	0.7368	     0.8434        95
+      Planet     0.7881      	0.9894       0.8774        94
+
+	Confusion Matrix (threshold = 0.365)
+		  TRUE	     PREDICTED
+		Non Planet - Non Planet :         	70 (37.0%)
+		Non Planet - Planet:                	25 (13.2%)
+		Planet     - Non Planet: 	        1 (0.5%)
+	   	Planet     - Planet:			93 (49.2%)
+
+
+
+#################################
+n_estimators:	30	max_depth:8
+
+OOB Score: 0.7643
+AUC-ROC: 0.9044
+Accuracy @0.4071: 0.8519 (85.19%)
+
+            	precision    	recall 	    f1-score   	support
+
+Non-Planet  	 0.9241    	0.7684       0.8391       95
+Planet    	 0.8000    	0.9362       0.8627       94
+
+	Confusion Matrix (threshold = 0.4071)
+		  TRUE	     PREDICTED
+		Non Planet - Non Planet :		73 (38.6%)
+		Non Planet - Planet:                    22 (11.6%)
+		Planet     - Non Planet: 	        6 (3.2%)
+	   	Planet     - Planet:			88 (46.6%)
