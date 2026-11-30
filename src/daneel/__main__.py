@@ -37,7 +37,7 @@ def main():
             transit.get_transit_depth()
         transit.plot_transit(args.show, args.output)
     elif args.detect == True:
-        parser.error("detection is not implemented yet; use --transit")
+        parser.error("Use -d rf or -d cnn to specify the detection method")
     elif args.detect == "rf":
         from daneel.detection import RandomForestDetection
         rf = RandomForestDetection(input_pars)

@@ -143,8 +143,6 @@ class RandomForestDetection:
 
     def train_model(self):
         self.rf.fit(self.X_train, self.y_train)
-        # if hasattr(model, 'oob_score_') and model.oob_score_ is not None:
-        #     print(f"OOB Score: {model.oob_score_:.4f}")
 
 
     def evaluate_with_optimal_threshold(self):
@@ -182,7 +180,6 @@ class RandomForestDetection:
             print(classification_report(self.y_test, self.y_pred_best, target_names=['Non-Planet','Planet'], digits=4, zero_division=0), file=f)
         
             f.close()
-        # print(f'Classifier statistics saved to {out_txt}')
 
 
     def plot_confusion_matrix_image(self, save_path='confusion_matrix_rf.png'):
@@ -269,5 +266,4 @@ class RandomForestDetection:
         # Persist the model and the optimal threshold
         joblib.dump(self.rf, self.output_dir / 'tess_rf_model.joblib')
         np.save(self.output_dir / 'rf_optimal_threshold.npy', self.best_thresh)
-        # print(f"Saved tess_rf_model.joblib and rf_optimal_threshold.npy in {self.output_dir}")
         print(f'All figures and ouputs saved in {self.output_dir}') 

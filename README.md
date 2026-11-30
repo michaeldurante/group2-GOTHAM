@@ -34,23 +34,32 @@ After installation, you can run daneel from the command line:
 ```bash
 daneel -i <input_file> --transit [--output lightcurve.png] [-s]
 ```
+
+### Detection (methods: Random Forest or Convolutional Neural Network)
+```bash
+daneel -i <input_file> --detect ['rf','cnn']
+```
+WARNING: this function cannot be called without specifying the preferred method.
+
 ### Generative Adversarial Network
 ```bash
 daneel -i <input_file> --dream
 ```
-The package daneel requires an input parameter file (YAML format) containing the properties of the exoplanet, from these parameters it returns several outputs like transit, detection and atmosphere analysis.\
-In the current version of the package only the detection of the exoplanet (transit) is implemented; stay tuned for future versions.
+
+In the current version of the package only the transit and detection models are implemented; stay tuned for future versions.
 
 ### Command-line options (and optional commands)
 
 - `-i, --input`: Input parameter file (required)
 - `-t, --transit`: Generate a transit light curve from the YAML input
-- `-d, --detect`: Reserved for the course detection exercise
+- `-d, --detect`: Train of a model to detect transit of exoplanets. Supported methods:
+    - `rf`: Random Forest classifier
+    - `cnn`: Convolutional Neural Network classifier
 - `-a, --atmosphere`: Reserved for the course atmosphere exercise
 - `-o, --output`: Output path for the transit plot (default: `lc.png`)
 - `-s, --show`: Display the light curve instead of only saving it (--transit only)
-    - est: Print an estimate of the depth of the transit
-- `--dream`: Generate a synthetic lightcurve from a dataset of real lightcurves using the Generative Adversarial Network
+    - `est`: Print an estimate of the depth of the transit
+- `--dream`: Generate synthetic lightcurves using the Generative Adversarial Network
 
 ### Examples
 
@@ -64,6 +73,9 @@ daneel -i examples/params.yaml --transit --output lightcurve.png --show
 # Run exoplanet detection and give estimate of the flux at transit
 daneel -i examples/params.yaml --transit -o lightcurve.png --show est
 
+# Train Random Forest classifier and evaluate its statistics
+daneel -i examples/params.yaml --detect rf
+
 # Run generation of synthetic lightcurves with GAN
 danneel -i examples/params.yaml --dream
 
@@ -76,15 +88,25 @@ daneel -i examples/params.yaml --atmosphere
 
 ## Input File Format
 
-The input file should be a YAML file containing the necessary parameters for the analysis.
+The package daneel requires an input parameter file (YAML format) containing the necessary parameters for the analysis. From these parameters it returns several outputs like transit, detection and atmosphere analysis.
 
 ## Outputs
 
 ### Transit (--transit)
-Transit of a planet saved in a png file.
+- transit of a planet saved in a png file (_lc.png_ or --output name)
+
+### Detection with Random Forest (--detect rf)
+- statistic of the classifier (_classifier_statistics.txt_)
+- confusion matrix of the test (_confusion_matrix_rf.png_)
+- precision-recall curve (_pr_curve_rf.png_)
+- histogram of the probabilities for planets and non-planets (_probability_hist_RF.png_)
+- the optimal threshold for the model (_rf_optimal_threshold.npy_)
+- the area under the ROC curve (_roc_curve_rf.png_)
+- the trained model (_tess_rf_model.joblib_)
+
 
 ### GAN (--dream)
-Set of synthetic lightcurves saved in a png file.
+- set of synthetic lightcurves saved in a png file (_synthetic_light_curves.png_)
 
 ## Development
 
