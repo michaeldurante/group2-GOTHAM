@@ -316,11 +316,7 @@ class ConvolutionalNeuralNetwork:
 
 
     def plot_lightcurves_with_predictions(self):
-        """Plot light curves with error bars and prediction info; save to file."""
-        # print("\n" + "="*70)
-        # print(f"PLOTTING LIGHTCURVES WITH PREDICTIONS (n={self.n_samples})")
-        # print("="*70)
-        
+        """Plot light curves with error bars and prediction info; save to file."""        
         n_samples = min(self.n_samples, len(self.X_test_orig))
         
         # Select diverse samples: correct/incorrect for both classes
@@ -409,16 +405,11 @@ class ConvolutionalNeuralNetwork:
                     fontsize=14, fontweight='bold', y=0.995)
         plt.tight_layout()
         plt.savefig(self.output_dir / 'sample_lightcurves_predictions.png', dpi=300, bbox_inches='tight')
-        # print(f"Saved: {self.output_dir}/{self.output_path}")
         plt.close()
 
 
     def plot_all(self, X_test_orig=None, X_err_test=None, scaler=None):
-        """Create and save confusion matrix and training curves. Optionally plot light curves."""
-        # print("\n" + "="*70)
-        # print("VISUALIZATIONS")
-        # print("="*70)
-        
+        """Create and save confusion matrix and training curves. Optionally plot light curves."""        
         # Confusion matrix (Matplotlib-only)
         cm = confusion_matrix(self.y_test, self.y_pred_optimal)
         fig, ax = plt.subplots(figsize=(8, 6))
@@ -441,7 +432,6 @@ class ConvolutionalNeuralNetwork:
         
         plt.tight_layout()
         plt.savefig(self.output_dir / 'confusion_matrix_final.png', dpi=300)
-        # print(f"Saved: {self.output_dir}/confusion_matrix_final.png")
         plt.close()
         
         # Training history
@@ -463,7 +453,6 @@ class ConvolutionalNeuralNetwork:
         plt.suptitle('Training History - Final Model', fontsize=14, fontweight='bold')
         plt.tight_layout()
         plt.savefig(self.output_dir / 'training_history_final.png', dpi=300)
-        # print(f"Saved: {self.output_dir}/training_history_final.png")
         plt.close()
         
         # Optional: light-curve panel
@@ -480,22 +469,3 @@ class ConvolutionalNeuralNetwork:
         self.model.save(self.output_dir / 'tess_model_final.keras')
         np.save(self.output_dir / 'optimal_threshold.npy', self.optimal_threshold)
         print(f'All figures and outputs saved in {self.output_dir}')
-
-        # print("\n" + "="*70)
-        # print("TRAINING COMPLETE!")
-        # print("="*70)
-        # print("\nKey improvements:")
-        # print("  ✓ Perfectly balanced training data")
-        # print("  ✓ Focal loss for hard examples")
-        # print("  ✓ Optimal threshold selection")
-        # print("  ✓ AUC-focused optimization")
-        # print("\nFiles:")
-        # print("  - tess_model_final.keras")
-        # print("  - best_model_final.keras")
-        # print("  - optimal_threshold.npy")
-        # print("  - confusion_matrix_final.png")
-        # print("  - training_history_final.png")
-        # print("  - sample_lightcurves_predictions.png")
-        # print("="*70)
-
-        '''aggiungi nel READMI gli output di ogni metodo che abbiamo implementato'''

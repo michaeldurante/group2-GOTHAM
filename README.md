@@ -76,6 +76,9 @@ daneel -i examples/params.yaml --transit -o lightcurve.png --show est
 # Train Random Forest classifier and evaluate its statistics
 daneel -i examples/params.yaml --detect rf
 
+# Train Convolutional Neural Network and evaluate its statistics
+daneel -i examples/params.yaml --detect cnn
+
 # Run generation of synthetic lightcurves with GAN
 danneel -i examples/params.yaml --dream
 
@@ -100,10 +103,17 @@ The package daneel requires an input parameter file (YAML format) containing the
 - confusion matrix of the test (_confusion_matrix_rf.png_)
 - precision-recall curve (_pr_curve_rf.png_)
 - histogram of the probabilities for planets and non-planets (_probability_hist_RF.png_)
-- the optimal threshold for the model (_rf_optimal_threshold.npy_)
+- optimal threshold for the model (_rf_optimal_threshold.npy_)
 - the area under the ROC curve (_roc_curve_rf.png_)
-- the trained model (_tess_rf_model.joblib_)
+- trained model (_tess_rf_model.joblib_)
 
+### Detection with Convolutional Neural Network (--detect cnn)
+- best trained model (_best_model_final.keras_)
+- confusion matrix of the test (_confusion_matrix_final.png_)
+- optimal threshold of the model (_optimal_threshold.npy_)
+- a plot with predicted vs true planets and non-planets (_sample_light_predictions.png_)
+- last trained model (_tess_model_final.keras_)
+- plots containing: Loss, Accuracy, AUC and Recall vs Epoch (_training_history_final.png_)
 
 ### GAN (--dream)
 - set of synthetic lightcurves saved in a png file (_synthetic_light_curves.png_)
