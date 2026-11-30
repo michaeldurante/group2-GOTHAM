@@ -1,34 +1,27 @@
-import argparse
-import os
+from pathlib import Path
 import random
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
 import torch
 import torch.nn as nn
-import torch.nn.parallel
 import torch.optim as optim
 from torch.utils.data import TensorDataset, DataLoader
-import torchvision.datasets as dset
-import torchvision.transforms as transforms
-import torchvision.utils as vutils
-import numpy as np
-import matplotlib.pyplot as plt
-import matplotlib.animation as animation
-from IPython.display import HTML
-import pandas as pd
-from daneel.parameters import Parameters
-from pathlib import Path
 
 
-def weights_init(m):
+def weights_init(m: nn.Module) -> None:
     classname = m.__class__.__name__
-    if classname.find('Conv') != -1:
+    if "Conv" in classname:
         nn.init.normal_(m.weight.data, 0.0, 0.02)
-    elif classname.find('BatchNorm') != -1:
+    elif "BatchNorm" in classname:
         nn.init.normal_(m.weight.data, 1.0, 0.02)
-        nn.init.constant_(m.bias.data, 0)
+        nn.init.constant_(m.bias.data, 0.0)
 
 
 class Generator(nn.Module):
-    def __init__(self, nz, ngf, nc):
+    """Maps latent vector (nz, 1, 1) -> square image (nc, 44, 44) with reduced checkerboard artifacts."""
+
+    def __init__(self, nz: int, ngf: int, nc: int):
         super().__init__()
         self.main = nn.Sequential(
             # input: (nz) x 1 x 1 -> (ngf*8) x 3 x 3
@@ -43,74 +36,84 @@ class Generator(nn.Module):
             nn.ConvTranspose2d(ngf * 4, ngf * 2, 3, 2, 0, bias=False),
             nn.BatchNorm2d(ngf * 2),
             nn.ReLU(True),
-            # state size: (ngf*2) x 11 x 11 -> (ngf) x 22 x 22
-            nn.ConvTranspose2d(ngf * 2, ngf, 4, 2, 1, bias=False),
+            # state size: Upsample + Conv2d to avoid 4x4 stride-2 checkerboard noise -> 22 x 22
+            nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False),
+            nn.Conv2d(ngf * 2, ngf, kernel_size=3, stride=1, padding=1, bias=False),
             nn.BatchNorm2d(ngf),
             nn.ReLU(True),
-            # state size: (ngf) x 22 x 22 -> (nc) x 44 x 44
-            nn.ConvTranspose2d(ngf, nc, 4, 2, 1, bias=False),
-            nn.Tanh()
+            # state size: Upsample + Conv2d -> 44 x 44
+            nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False),
+            nn.Conv2d(ngf, nc, kernel_size=3, stride=1, padding=1, bias=False),
+            nn.Tanh(),
         )
 
-    def forward(self, input):
-        return self.main(input)
 
+    def forward(self, z: torch.Tensor) -> torch.Tensor:
+        return self.main(z)
+    
 
 class Discriminator(nn.Module):
-    def __init__(self, nc, ndf):
+    """Classifies square (nc, 44, 44) light-curve representations."""
+
+    def __init__(self, nc: int, ndf: int):
         super().__init__()
         self.main = nn.Sequential(
-            # input: (nc) x 44 x 44 -> (ndf) x 22 x 22
+            # (nc) x 44 x 44 -> (ndf) x 22 x 22
             nn.Conv2d(nc, ndf, 4, 2, 1, bias=False),
             nn.LeakyReLU(0.2, inplace=True),
-            # state size: (ndf) x 22 x 22 -> (ndf*2) x 11 x 11
+            # (ndf) x 22 x 22 -> (ndf*2) x 11 x 11
             nn.Conv2d(ndf, ndf * 2, 4, 2, 1, bias=False),
             nn.BatchNorm2d(ndf * 2),
             nn.LeakyReLU(0.2, inplace=True),
-            # state size: (ndf*2) x 11 x 11 -> (ndf*4) x 5 x 5
+            # (ndf*2) x 11 x 11 -> (ndf*4) x 5 x 5
             nn.Conv2d(ndf * 2, ndf * 4, 3, 2, 0, bias=False),
             nn.BatchNorm2d(ndf * 4),
             nn.LeakyReLU(0.2, inplace=True),
-            # state size: (ndf*4) x 5 x 5 -> (ndf*8) x 3 x 3
+            # (ndf*4) x 5 x 5 -> (ndf*8) x 3 x 3
             nn.Conv2d(ndf * 4, ndf * 8, 3, 1, 0, bias=False),
             nn.BatchNorm2d(ndf * 8),
             nn.LeakyReLU(0.2, inplace=True),
-            # state size: (ndf*8) x 3 x 3 -> 1 x 1 x 1
+            # (ndf*8) x 3 x 3 -> 1 x 1 x 1
             nn.Conv2d(ndf * 8, 1, 3, 1, 0, bias=False),
-            nn.Sigmoid()
+            nn.Sigmoid(),
         )
 
-    def forward(self, input):
-        return self.main(input)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.main(x)
 
 
 class GenerativeAdversarialNetwork:
-    def __init__(self, p_dictionary):
-        '''
-        retrieve all parameter from dictionary and set seed for reproducibility
-        '''
-        # print('Start __init__')
-        self.dataset_path = p_dictionary.get('dataset_path')
-        self.batch_size = p_dictionary.get('batch_size', 128)  # how many lc before weight update
-        self.image_size = p_dictionary.get('image_size', 44)    # size of image
-        self.nc = p_dictionary.get('nc', 1)     # number of channels in the image (color:3, flux:1)
-        self.nz = p_dictionary.get('nz', 100)   # size of generator input
-        self.ngf = p_dictionary.get('ngf', 64)  # size of feature maps in generator
-        self.ndf = p_dictionary.get('ndf', 64)  # size of feature maps in discriminator
-        self.num_epochs = p_dictionary.get('num_epochs', 50)     # number of training epochs
-        self.lr = p_dictionary.get('lr', 0.0002)    # learning rate for Adam optimizers
-        self.beta1 = p_dictionary.get('beta1', 0.5) # hyperparameter for Adam optimizers
-        self.workers = p_dictionary.get('workers', 2)
-        self.num_samples = p_dictionary.get('num_samples', 4)
+    ''' retrieve all parameter from dictionary and set seed for reproducibility (i valori di default non so se ha molto senso averli qui) '''
+    def __init__(self, p_dictionary: dict):
+        self.dataset_path = p_dictionary.get("dataset_path")
+        self.batch_size = p_dictionary.get("batch_size", 32)
+        self.image_size = p_dictionary.get("image_size", 44)
+        self.nc = p_dictionary.get("nc", 1)
+        self.nz = p_dictionary.get("nz", 100)
+        self.ngf = p_dictionary.get("ngf", 64)
+        self.ndf = p_dictionary.get("ndf", 32)
+        self.num_epochs = p_dictionary.get("num_epochs", 150)
+        self.lr = p_dictionary.get("lr", 0.0002)
+        self.beta1 = p_dictionary.get("beta1", 0.5)
+        self.workers = p_dictionary.get("workers", 2)
+        self.num_samples = p_dictionary.get("num_samples", 4)
+        self.smooth_window = p_dictionary.get("smooth_window", 5)
+        self.tv_weight = p_dictionary.get("tv_weight", 0.15)
+        self.seed = p_dictionary.get("seed", 999)
+        self.output_dir = p_dictionary.get("output_dir", "outputs/dream_gan")
+        self.plot_window = p_dictionary.get("plot_window", 3)
+        Path(self.output_dir).mkdir(parents=True, exist_ok=True)
 
-        # Set random seed for reproducibility
-        random.seed(999)
-        torch.manual_seed(999)
+        random.seed(self.seed)
+        np.random.seed(self.seed)
+        torch.manual_seed(self.seed)
+        if torch.cuda.is_available():
+            torch.cuda.manual_seed_all(self.seed)
         torch.use_deterministic_algorithms(True, warn_only=True)
-        
-        self.create_dataset()
 
         self.device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
+        self.create_dataset()
 
         self.netG = Generator(self.nz, self.ngf, self.nc).to(self.device)
         self.netG.apply(weights_init)
@@ -118,65 +121,89 @@ class GenerativeAdversarialNetwork:
         self.netD = Discriminator(self.nc, self.ndf).to(self.device)
         self.netD.apply(weights_init)
 
-        # print('Tutto ha funzionato')
-
+    @staticmethod
+    def _moving_average_rows(arr: np.ndarray, window: int) -> np.ndarray:
+        if window <= 1:
+            return arr
+        kernel = np.ones(window, dtype=np.float64) / window
+        pad = window // 2
+        padded = np.pad(arr, ((0, 0), (pad, pad)), mode="edge")
+        return np.apply_along_axis(lambda r: np.convolve(r, kernel, mode="valid"), 1, padded)[:, : arr.shape[1]]
 
     def create_dataset(self):
-        '''
-        load data, select real transits, truncate light curves with errors,
-        reshape and create dataset for GAN
-        '''
-        # print('Start create_dataset')
-        # load data and select real transits
+
+        """Truncates 2000-sample light curves to 1936 points (968 flux + 968 err), normalizes to [-1, 1], and reshapes to 44x44."""
+        n_expected = self.image_size * self.image_size  # 1936
+        half_len = n_expected // 2  # 968
+
+        # Load dataset and keep only confirmed/candidate transit light curves
         df = pd.read_csv(self.dataset_path)
         if "label" in df.columns:
             df = df[df["label"] == 1]
 
-        # remove metadata and select 1936 points (968 fluxes + error)
         meta_cols = ["toi_name", "tic", "label", "disp", "period_d", "t0_bjd", "dur_hr", "sector"]
-        raw_data = df.drop(columns=meta_cols, errors="ignore").values  # shape: (N, 2000)
+        raw_data = df.drop(columns=meta_cols, errors="ignore").values
 
-        flux = raw_data[:, 0:968]
-        err = raw_data[:, 1000:1968]
-
-        # Salva la scala fisica tipica per denormalizzare i plot
-        self.flux_min = float(np.median(flux.min(axis=1)))
-        self.flux_max = float(np.median(flux.max(axis=1)))
-        self.err_min = float(np.median(err.min(axis=1)))
-        self.err_max = float(np.median(err.max(axis=1)))
-
-        # normalize to [-1,1] and concatenate data
-        def scale_to_tanh(arr):
-            a_min = arr.min(axis=1, keepdims=True)
-            a_max = arr.max(axis=1, keepdims=True)
-            return 2.0 * (arr - a_min) / (a_max - a_min + 1e-8) - 1.0
-
-        flux_norm = scale_to_tanh(flux)
-
-        ############################ *0.2 -> test per i pesi #########################
-        err_norm = scale_to_tanh(err) * 0.2
-        curves_norm = np.concatenate([flux_norm, err_norm], axis=1)
-
-        # convert into torch tensor(N, 1, 44, 44) and create dataset
-        tensor_data = torch.tensor(curves_norm, dtype=torch.float32).reshape(
-            -1, self.nc, self.image_size, self.image_size
+        # Extract first 968 flux points and first 968 error points, replacing NaN/Inf values (if any)
+        flux = np.nan_to_num(
+            raw_data[:, 0:half_len].astype(np.float64),
+            nan=1.0,
+            posinf=1.0,
+            neginf=1.0,
         )
+        err = np.nan_to_num(
+            raw_data[:, 1000 : 1000 + half_len].astype(np.float64),
+            nan=0.0,
+            posinf=0.0,
+            neginf=0.0,
+        )
+
+        # Normalize each curve by its median flux baseline (and apply light smoothing)
+        # Anchor to baseline and apply light rolling smoothing so transit dips stand out over cadence white noise
+        baseline = np.median(flux, axis=1, keepdims=True)
+        baseline = np.where(np.abs(baseline) < 1e-8, 1.0, baseline)
+        flux_rel = self._moving_average_rows(flux / baseline, self.smooth_window)
+        err_rel = np.maximum(err / baseline, 0.0)
+
+        # Center flux bounds asymmetrically around baseline 1.0 so baseline maps to 0.0 in Tanh
+        # exclude outliers (larger weight to points above the baseline)
+        low_p = float(np.percentile(flux_rel, 0.05))
+        high_p = float(np.percentile(flux_rel, 99.8))
+        half_span = max(1.0 - low_p, high_p - 1.0, 1e-4)
+        self.flux_rel_low = 1.0 - half_span
+        self.flux_rel_high = 1.0 + half_span
+
+        # Cap extreme error outliers before computing scaling bounds
+        err_cap = float(np.percentile(err_rel, 99.5))
+        if err_cap <= 0.0:
+            err_cap = 1e-3
+        err_rel_clipped = np.clip(err_rel, 0.0, err_cap)
+
+        self.err_rel_low = float(np.percentile(err_rel_clipped, 0.5))
+        self.err_rel_high = float(np.percentile(err_rel_clipped, 99.5))
+        if self.err_rel_high <= self.err_rel_low:
+            self.err_rel_high = self.err_rel_low + 1e-4
+
+        # Scale flux and error into [-1, 1]
+        flux_norm = np.clip(2.0*(flux_rel - self.flux_rel_low)/(self.flux_rel_high - self.flux_rel_low) - 1.0, -1.0, 1.0 )
+        err_norm = np.clip(2.0*(err_rel - self.err_rel_low)/(self.err_rel_high - self.err_rel_low) - 1.0, -1.0, 1.0 )
+
+        # Concatenate flux and error (1936 points) and reshape into 44x44 tensor
+        curves_1936 = np.concatenate([flux_norm, err_norm], axis=1)[:, :n_expected].astype(np.float32)
+        tensor_data = torch.from_numpy(curves_1936).reshape(-1, self.nc, self.image_size, self.image_size )
 
         self.dataset = TensorDataset(tensor_data)
-        self.dataloader = DataLoader(
-            self.dataset, batch_size=self.batch_size, shuffle=True, num_workers=self.workers
-        )
+        self.dataloader = DataLoader(self.dataset, batch_size=self.batch_size, shuffle=True, num_workers=self.workers )
+
 
     def train(self):
-        '''
-        Train the DCGAN on the 44x44 light-curve representations
-        '''
         criterion = nn.BCELoss()
         optimizerD = optim.Adam(self.netD.parameters(), lr=self.lr, betas=(self.beta1, 0.999))
         optimizerG = optim.Adam(self.netG.parameters(), lr=self.lr, betas=(self.beta1, 0.999))
 
         real_label = 0.9
         fake_label = 0.0
+        half_len = (self.image_size * self.image_size) // 2  # 968
 
         self.G_losses = []
         self.D_losses = []
@@ -184,15 +211,15 @@ class GenerativeAdversarialNetwork:
         self.netG.train()
         self.netD.train()
 
-        print(f"Starting GAN training on {self.device} for {self.num_epochs} epochs...")
+        print(f"Starting 44x44 DCGAN training on {self.device} for {self.num_epochs} epochs...")
         for epoch in range(self.num_epochs):
-            for i, data in enumerate(self.dataloader, 0):
-                # (1) Aggiorna il Discriminatore: massimizza log(D(x)) + log(1 - D(G(z)))
-                self.netD.zero_grad()
+            for data in self.dataloader:
                 real_cpu = data[0].to(self.device)
                 b_size = real_cpu.size(0)
-                label = torch.full((b_size,), real_label, dtype=torch.float, device=self.device)
 
+                # (1) Update Discriminator
+                self.netD.zero_grad()
+                label = torch.full((b_size,), real_label, dtype=torch.float, device=self.device)
                 output = self.netD(real_cpu).view(-1)
                 errD_real = criterion(output, label)
                 errD_real.backward()
@@ -201,7 +228,6 @@ class GenerativeAdversarialNetwork:
                 noise = torch.randn(b_size, self.nz, 1, 1, device=self.device)
                 fake = self.netG(noise)
                 label.fill_(fake_label)
-
                 output = self.netD(fake.detach()).view(-1)
                 errD_fake = criterion(output, label)
                 errD_fake.backward()
@@ -210,12 +236,19 @@ class GenerativeAdversarialNetwork:
                 errD = errD_real + errD_fake
                 optimizerD.step()
 
-                # (2) Aggiorna il Generatore: massimizza log(D(G(z)))
+                # (2) Update Generator + 1D temporal smoothness matching on flux segment
                 self.netG.zero_grad()
                 label.fill_(real_label)
-
                 output = self.netD(fake).view(-1)
-                errG = criterion(output, label)
+                errG_adv = criterion(output, label)
+
+                fake_flux_1d = fake.view(b_size, -1)[:, :half_len]
+                real_flux_1d = real_cpu.view(b_size, -1)[:, :half_len]
+                fake_diff = torch.mean(torch.abs(fake_flux_1d[:, 1:] - fake_flux_1d[:, :-1]))
+                real_diff = torch.mean(torch.abs(real_flux_1d[:, 1:] - real_flux_1d[:, :-1]))
+                errG_smooth = torch.abs(fake_diff - real_diff)
+
+                errG = errG_adv + self.tv_weight * errG_smooth
                 errG.backward()
                 D_G_z2 = output.mean().item()
                 optimizerG.step()
@@ -223,7 +256,6 @@ class GenerativeAdversarialNetwork:
                 self.G_losses.append(errG.item())
                 self.D_losses.append(errD.item())
 
-            # Stampa il riepilogo ogni 5 epoche (più pulito da terminale)
             if (epoch + 1) % 5 == 0 or epoch == 0:
                 print(
                     f"[{epoch + 1}/{self.num_epochs}] "
@@ -231,184 +263,51 @@ class GenerativeAdversarialNetwork:
                     f"D(x): {D_x:.4f} | D(G(z)): {D_G_z1:.4f} / {D_G_z2:.4f}"
                 )
 
-################# due funzioni per il plot per provare cose diverse #############
-    def ggenerate_and_plot(self, output_path="synthetic_light_curves.png"):
-        '''
-        Generate synthetic 44x44 outputs, reconstruct 1D flux and error arrays,
-        denormalize to physical scale, and plot scatter light curves with error bars.
-        '''
+
+    def generate_and_plot(self, output_path: str = "synthetic_light_curves.png"):
+        """Reconstructs 1D flux and error arrays from 44x44 outputs and plots them."""
+        n = self.num_samples 
+        half_len = (self.image_size * self.image_size) // 2  # 968
+
         self.netG.eval()
-
         with torch.no_grad():
-            noise = torch.randn(self.num_samples, self.nz, 1, 1, device=self.device)
-            fake_2d = self.netG(noise).cpu().numpy()
+            noise = torch.randn(n, self.nz, 1, 1, device=self.device)
+            fake_44 = self.netG(noise).cpu().numpy()
 
-        f_min = getattr(self, "flux_min", 0.98)
-        f_max = getattr(self, "flux_max", 1.01)
-        e_min = getattr(self, "err_min", 0.0005)
-        e_max = getattr(self, "err_max", 0.003)
+        f_low = getattr(self, "flux_rel_low", 0.98)
+        f_high = getattr(self, "flux_rel_high", 1.02)
+        e_low = getattr(self, "err_rel_low", 0.0005)
+        e_high = getattr(self, "err_rel_high", 0.003)
 
-        time_steps = np.arange(968)
-        fig, axes = plt.subplots(self.num_samples, 1, figsize=(11, 2.8 * self.num_samples), sharex=True)
-        if self.num_samples == 1:
+        time_steps = np.arange(half_len)
+        fig, axes = plt.subplots(n, 1, figsize=(11, 2.8 * n), sharex=True)
+        if n == 1:
             axes = [axes]
 
-        for idx in range(self.num_samples):
-            flat_1d = fake_2d[idx].reshape(-1)
-            flux_1d = flat_1d[:968]
-            err_norm = flat_1d[968:]
+        for idx in range(n):
+            flat_1936 = fake_44[idx].reshape(-1)
+            flux_norm = flat_1936[:half_len]
+            err_norm = flat_1936[half_len : 2 * half_len]
 
-            # Ricostruisce l'errore fisico e lo proietta sulle unità normalizzate del flusso
-            err_phys = np.clip(0.5 * (err_norm + 1.0) * (e_max - e_min) + e_min, 0.0, None)
-            err_1d = err_phys * (2.0 / (f_max - f_min))
+            flux_rel = 0.5 * (flux_norm + 1.0) * (f_high - f_low) + f_low
+            raw_err_rel = 0.5 * (err_norm + 1.0) * (e_high - e_low) + e_low
+            max_sensible_err = max(e_high * 1.5, 0.05)
+            err_rel = np.clip(raw_err_rel, max(e_low, 0.0), max_sensible_err)
+            smooth_flux = pd.Series(flux_rel).rolling(window=self.plot_window, center=True, min_periods=1).mean()
 
-            axes[idx].errorbar(
-                time_steps,
-                flux_1d,
-                yerr=err_1d,
-                fmt="o",
-                markersize=2.5,
-                elinewidth=0.6,
-                capsize=0,
-                alpha=0.75,
-                color="tab:blue",
-                ecolor="tab:gray",
-            )
-            axes[idx].set_ylabel("Normalized Flux [-1, 1]")
-            axes[idx].set_title(f"Synthetic Transit Light Curve #{idx + 1}")
-            axes[idx].grid(True, alpha=0.25)
-
-        axes[-1].set_xlabel("Time Cadence (0–967)")
-
-        plt.tight_layout()
-        out_file = Path(output_path)
-        plt.savefig(out_file, dpi=150)
-        plt.close(fig)
-        print(f"Saved reconstructed 1D light curves to: {out_file.resolve()}")
-    
-    def generate_and_plot2(self, output_path="synthetic_light_curves.png"):
-        '''
-        Generate synthetic 44x44 outputs, reconstruct 1D flux (in [-1, 1]) and
-        proportionally scaled error bars, and plot scatter light curves with rolling mean.
-        '''
-        self.netG.eval()
-
-        with torch.no_grad():
-            noise = torch.randn(self.num_samples, self.nz, 1, 1, device=self.device)
-            fake_2d = self.netG(noise).cpu().numpy()
-
-        f_min = getattr(self, "flux_min", 0.98)
-        f_max = getattr(self, "flux_max", 1.01)
-        e_min = getattr(self, "err_min", 0.0005)
-        e_max = getattr(self, "err_max", 0.003)
-
-        time_steps = np.arange(968)
-        fig, axes = plt.subplots(self.num_samples, 1, figsize=(11, 2.8 * self.num_samples), sharex=True)
-        if self.num_samples == 1:
-            axes = [axes]
-
-        for idx in range(self.num_samples):
-            flat_1d = fake_2d[idx].reshape(-1)
-
-            # Il flusso resta direttamente in [-1, 1] (uscita della Tanh)
-            flux_1d = flat_1d[:968]
-            err_norm = flat_1d[968:]
-
-            # Scala le barre d'errore affinché siano proporzionate al flusso in [-1, 1]
-            err_phys = np.clip(0.5 * (err_norm + 1.0) * (e_max - e_min) + e_min, 0.0, None)
-            err_1d = err_phys * (2.0 / (f_max - f_min))
-
-            # Media mobile su 15 punti per evidenziare il profilo del transito
-            smooth_flux = pd.Series(flux_1d).rolling(window=15, center=True, min_periods=1).mean()
-
-            # axes[idx].errorbar(
-            #     time_steps,
-            #     flux_1d,
-            #     yerr=err_1d,
-            #     fmt="o",
-            #     markersize=2.5,
-            #     elinewidth=0.6,
-            #     capsize=0,
-            #     alpha=0.65,
-            #     color="tab:blue",
-            #     ecolor="tab:gray",
-            #     label="Generated points",
-            # )
-            axes[idx].plot(
-                time_steps,
-                flux_1d,
-                color="crimson",
-                lw=1.8,
-                label="Rolling mean (15 pts)",
-            )
-            axes[idx].set_ylabel("Normalized Flux [-1, 1]")
-            axes[idx].set_title(f"Synthetic Transit Light Curve #{idx + 1}")
-            axes[idx].grid(True, alpha=0.25)
-
-        axes[0].legend(loc="upper right")
-        axes[-1].set_xlabel("Time Cadence (0–967)")
-
-        plt.tight_layout()
-        out_file = Path(output_path)
-        plt.savefig(out_file, dpi=150)
-        plt.close(fig)
-        print(f"Saved reconstructed 1D light curves to: {out_file.resolve()}")
-
-    def generate_and_plot(self, num_samples=4, output_path="synthetic_light_curves.png"):
-        '''
-        Generate synthetic 44x44 outputs, reconstruct 1D relative flux anchored
-        at a baseline of 1.0, and plot with a shaded 1-sigma uncertainty band.
-        '''
-        window = 5
-        self.netG.eval()
-
-        with torch.no_grad():
-            noise = torch.randn(num_samples, self.nz, 1, 1, device=self.device)
-            fake_2d = self.netG(noise).cpu().numpy()
-
-        f_min = getattr(self, "flux_min", 0.98)
-        f_max = getattr(self, "flux_max", 1.01)
-        e_min = getattr(self, "err_min", 0.0005)
-        e_max = getattr(self, "err_max", 0.003)
-
-        time_steps = np.arange(968)
-        fig, axes = plt.subplots(num_samples, 1, figsize=(11, 2.8 * num_samples), sharex=True)
-        if num_samples == 1:
-            axes = [axes]
-
-        for idx in range(num_samples):
-            flat_1d = fake_2d[idx].reshape(-1)
-            flux_norm = flat_1d[:968]
-
-            ######################## test per i pesi #################################
-            # err_norm = flat_1d[968:]
-            err_norm = np.clip(flat_1d[968:] / 0.2, -1.0, 1.0)
-
-            # Riporta alla scala fisica e ancora la baseline (mediana) a 1.0
-            flux_phys = 0.5 * (flux_norm + 1.0) * (f_max - f_min) + f_min
-            err_phys = np.clip(0.5 * (err_norm + 1.0) * (e_max - e_min) + e_min, 0.0, None)
-
-            baseline = np.median(flux_phys)
-            flux_rel = flux_phys / baseline
-            err_rel = err_phys / baseline
-
-            # Media mobile per far risaltare eventuali dip di transito
-            smooth_flux = pd.Series(flux_rel).rolling(window=window, center=True, min_periods=1).mean()
-
-            # Banda d'errore +/- 1 sigma + linea continua della curva di luce
             axes[idx].fill_between(
                 time_steps,
                 flux_rel - err_rel,
                 flux_rel + err_rel,
                 color="tab:blue",
-                alpha=0.22,
-                label="±1σ uncertainty",
+                alpha=0.20,
+                label= r"$\pm 1\sigma$ uncertainty",
             )
             axes[idx].plot(
                 time_steps,
                 flux_rel,
                 color="tab:blue",
-                lw=0.85,
+                lw=0.8,
                 alpha=0.85,
                 label="Relative flux",
             )
@@ -417,26 +316,19 @@ class GenerativeAdversarialNetwork:
                 smooth_flux,
                 color="crimson",
                 lw=1.6,
-                label=f"Rolling mean ({window} pts)",
+                label=f"Rolling mean ({self.plot_window} pts)",
             )
             axes[idx].axhline(1.0, color="black", ls="--", lw=0.8, alpha=0.5)
-
             axes[idx].set_ylabel("Relative Flux")
-            axes[idx].set_title(f"Synthetic Transit Light Curve #{idx + 1}")
+            axes[idx].set_title(f"Synthetic 1D Light Curve #{idx + 1} (from 44x44)")
             axes[idx].grid(True, alpha=0.25)
 
         axes[0].legend(loc="upper right", ncol=3, fontsize=8.5)
-        axes[-1].set_xlabel("Time Cadence (0–967)")
+        axes[-1].set_xlabel(f"Time Cadence (0-{half_len - 1})")
 
         plt.tight_layout()
-        out_file = Path(output_path)
+        out_file = Path(self.output_dir) / output_path
         plt.savefig(out_file, dpi=150)
         plt.close(fig)
         print(f"Saved reconstructed 1D light curves to: {out_file.resolve()}")
-
-
-# input_file = '/home/michael/compu_astro/group2-GOTHAM/gan_params.yaml'
-# dictionary = Parameters(input_file).params
-# gan = GenerativeAdversarialNetwork(dictionary['dream'])
-# gan.train()
-# gan.generate_and_plot(output_path="synthetic_light_curves.png")
+        print()

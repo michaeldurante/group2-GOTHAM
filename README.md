@@ -29,14 +29,15 @@ pip install -e '.[dev,docs]'
 ## Usage
 
 After installation, you can run daneel from the command line:
+
 ### Transit
 ```bash
 daneel -i <input_file> --transit [--output lightcurve.png] [-s]
 ```
-<!-- ### Gan
+### Generative Adversarial Network
 ```bash
-daneel -i <input_file> --dream [--output lightcurve.png] [-s]
-``` -->
+daneel -i <input_file> --dream
+```
 The package daneel requires an input parameter file (YAML format) containing the properties of the exoplanet, from these parameters it returns several outputs like transit, detection and atmosphere analysis.\
 In the current version of the package only the detection of the exoplanet (transit) is implemented; stay tuned for future versions.
 
@@ -49,6 +50,7 @@ In the current version of the package only the detection of the exoplanet (trans
 - `-o, --output`: Output path for the transit plot (default: `lc.png`)
 - `-s, --show`: Display the light curve instead of only saving it (--transit only)
     - est: Print an estimate of the depth of the transit
+- `--dream`: Generate a synthetic lightcurve from a dataset of real lightcurves using the Generative Adversarial Network
 
 ### Examples
 
@@ -62,6 +64,9 @@ daneel -i examples/params.yaml --transit --output lightcurve.png --show
 # Run exoplanet detection and give estimate of the flux at transit
 daneel -i examples/params.yaml --transit -o lightcurve.png --show est
 
+# Run generation of synthetic lightcurves with GAN
+danneel -i examples/params.yaml --dream
+
 # Run atmospheric characterization
 daneel -i examples/params.yaml --detect
 
@@ -72,6 +77,14 @@ daneel -i examples/params.yaml --atmosphere
 ## Input File Format
 
 The input file should be a YAML file containing the necessary parameters for the analysis.
+
+## Outputs
+
+### Transit (--transit)
+Transit of a planet saved in a png file.
+
+### GAN (--dream)
+Set of synthetic lightcurves saved in a png file.
 
 ## Development
 

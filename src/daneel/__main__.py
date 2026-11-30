@@ -51,7 +51,7 @@ def main():
         from daneel.dream import GenerativeAdversarialNetwork
         gan = GenerativeAdversarialNetwork(input_pars)
         gan.train()
-        gan.generate_and_plot(output_path="synthetic_light_curves.png")
+        gan.generate_and_plot()
     elif args.atmosphere:
         parser.error("atmospheric characterisation is not implemented yet; use --transit")
 
