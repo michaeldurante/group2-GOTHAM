@@ -1,0 +1,27 @@
+Configuration 1: Default
+
+
+
+Configuration 2:
+
+              precision    recall  f1-score   support
+
+  Non-Planet     0.8696    0.8421    0.8556        95
+      Planet     0.8454    0.8723    0.8586        94
+
+
+Confusion Matrix: (threshold = 0.282)
+		  TRUE	     PREDICTED
+		Non Planet - Non Planet :		80 (42.3 %)
+		Non Planet - Planet:			15 (7.9 %)
+		Planet     - Non Planet: 		12 (6.3 %)
+	   	Planet     - Planet:			82 (43.4 %)
+
+
+
+Configuration 3:
+
+
+
+
+Configuration 4:
