@@ -1,0 +1,25 @@
+max_depth: 20
+
+AUC-ROC: 0.7874
+Accuracy @0.1667: 0.7989 (79.89%)
+
+
+
+
+Classification report (optimal threshold):
+             		 
+			precision    	recall  	f1-score      support
+
+  Non-Planet     	0.8276    	0.7579        	0.7912        95
+      Planet     	0.7745    	0.8404        	0.8061        94
+
+
+
+		Confusion Matrix (threshold = 0.167)
+		   TRUE 	PREDICTED 
+		Non Planet   -  Non Planet :                         72 (38.1%)
+		Non Planet   -  Planet:                              23 (12.2%)
+		Planet       -  Non Planet: 			     15 (7.9%)
+	   	Planet       -  Planet:			             79 (41.8%)
+
+
