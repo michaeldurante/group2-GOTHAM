@@ -11,7 +11,8 @@ dream:
   # GAN 
   nz: 50
   ngf: 64
-  ndf: 16                 
+  ndf: 16      # number of filters in the first conv layer of the discriminator
+               # kept lower than ngf to prevent the discriminator from becoming too strong and to stabilize training        
 
   # hyperparameters for the train 
   batch_size: 32

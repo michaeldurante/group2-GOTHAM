@@ -84,7 +84,7 @@ class Discriminator(nn.Module):
 
 
 class GenerativeAdversarialNetwork:
-    ''' retrieve all parameter from dictionary and set seed for reproducibility (i valori di default non so se ha molto senso averli qui) '''
+    '''Retrieve all parameter from dictionary and set seed for reproducibility '''
     def __init__(self, p_dictionary: dict):
         self.dataset_path = p_dictionary.get("dataset_path")
         self.batch_size = p_dictionary.get("batch_size", 32)
