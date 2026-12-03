@@ -173,3 +173,6 @@ cython_debug/
 
 # macOS
 .DS_Store
+
+# data for assignment 3
+assignments/assignment_3/atmosphere
