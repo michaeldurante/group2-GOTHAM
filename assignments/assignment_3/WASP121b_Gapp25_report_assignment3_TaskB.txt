@@ -1,0 +1,43 @@
+Article name: WASP-121 b’s Transmission Spectrum Observed with JWST/NIRSpec G395H Reveals Thermal Dissociation and SiO in the Atmosphere
+Authors and publisher: Cyril Gapp et al. (2025), The Astronomical Journal, 169:341 (DOI: 10.3847/1538-3881/ad9c6e)
+Article link: https://iopscience.iop.org/article/10.3847/1538-3881/ad9c6e/pdf
+
+Instrument: JWST/NIRSpec G395H (range: 2.54-5.15 um with a gap between NRS1 and NRS2 (3.72-3.82 um))
+
+[Planetary parameters]
+Planet radius (r_jup): 1.75 ± 0.04  (V. Bourrier et al. 2020)
+Planet mass (m_jup): 1.16 ± 0.07    (V. Bourrier et al. 2020)
+Orbital period (days): 1.274925     (V. Bourrier et al. 2020)
+Equilibrium temperature (K): 2350   (L. Delrez et al. 2016)
+Eccentricity: 0                     (V. Bourrier et al. 2020)
+Argument of periapsis: 90°          (V. Bourrier et al. 2020)
+
+[Stellar parameters]
+Spectral type : F-type              (V. Bourrier et al. 2020)
+Star mass, radius and temperature are not explicitly reported in the paper
+
+[Fit results]
+Semi-major axis (a/R_star): 3.7844 ± 0.0068
+Quadratic limb darkening:
+    - u1 = 0.0479 ± 0.0059, u2 = 0.102 ± 0.010 (NRS1)
+    - u1 = 0.0286 ± 0.0057, u2 = 0.0819 ± 0.0094 (NRS2)
+Inclination (deg): 87.45 ± 0.19
+Radius (R_planet/R_star):
+    - 0.122542 ± 0.000077 (NRS1)
+    - 0.123180 ± 0.000090 (NRS2)
+
+[Chemistry]
+NEMESIS (Free Chemistry, 2-hemisphere dayside/nightside):
+   - log10(H2O) [dayside]: -8.44 (+2.29/-2.21)
+   - log10(H2O) [nightside]: -3.13 (+1.33/-1.32)
+   - log10(CO2) [dayside]: -8.64 ± 1.99
+   - log10(CO2) [nightside]: -8.80 ± 1.64
+   - log10(H-)  [dayside]: -9.09 (+2.44/-2.38)
+   - log10(CO)  [both hemispheres]: -1.08 (+0.05/-0.08)
+   - log10(SiO) [both hemispheres]: -3.48 ± 0.37
+   - log10(SiH) [both hemispheres, upper limit]: -8.99 (+1.99/-1.82)
+
+PETRA (Free Chemistry, 1D uniform):
+   - log10(H2O): -5.74 ± 0.12
+   - log10(CO): -2.34 ± 0.34
+   - log10(SiO): -4.60 ± 0.19
