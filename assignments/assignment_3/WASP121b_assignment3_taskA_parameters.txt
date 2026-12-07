@@ -1,0 +1,29 @@
+Forward model parameters
+
+[Planetary parameters]
+Planet radius (r_jup): 1.742
+Planet mass (m_jup): 1.17
+
+[Stellar parameters]
+Stellar model: BlackbodyStar
+Star temperature (K): 6396.07
+Star radius (r_sun): 1.5925753
+
+[Pressure and temperature]
+Temperature profile: Isothermal
+Temperature (K): 2409
+Min pressure (Pa): 0.001
+Max pressure (Pa): 1000000.0
+Number of layers: 100
+
+[Chemistry]
+Fill gases: H2, He
+He/H2 ratio: 0.172
+Active gases (VMR):
+  H2O   : 2.269657e-08
+  CH4   : 9.547688e-04
+  CO    : 2.106419e-04
+  CO2   : 2.736754e-08
+
+[Model]
+Contributions: Absorption
