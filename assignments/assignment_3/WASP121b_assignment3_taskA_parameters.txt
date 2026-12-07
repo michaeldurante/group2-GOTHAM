@@ -20,10 +20,10 @@ Number of layers: 100
 Fill gases: H2, He
 He/H2 ratio: 0.172
 Active gases (VMR):
-  H2O   : 2.269657e-08
-  CH4   : 9.547688e-04
-  CO    : 2.106419e-04
-  CO2   : 2.736754e-08
+  H2O   : 2.484716e-05
+  CH4   : 4.615227e-05
+  CO    : 1.213290e-08
+  CO2   : 2.076887e-03
 
 [Model]
 Contributions: Absorption
