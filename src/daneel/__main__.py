@@ -17,7 +17,7 @@ def main():
     actions = parser.add_mutually_exclusive_group(required=True)
     actions.add_argument("-t", "--transit", action="store_true", help="Plot a transit light curve")
     actions.add_argument("-d", "--detect", nargs='?', const=True, default=None, choices=['rf', 'cnn'], help="Run exoplanet detection (use '-d rf' or '--detection rf' for Random Forest and '-d cnn' for Convolutional Neural Network)")
-    actions.add_argument("-a", "--atmosphere", action="store_true", help="Run atmospheric characterisation")
+    actions.add_argument("-a", "--atmosphere", nargs='?', const=True, default=None, choices=['model', 'retrieve'], help="Run atmospheric characterisation")
     actions.add_argument("--dream", action='store_true', help='Run Generative Adversarial Network and generate sample light curves')
     parser.add_argument("-o", "--output", default="lc.png", help="Output image for --transit")
     parser.add_argument("-s","--show", nargs='?', const=True, default=None, choices=['est'] , help="Show the plot of the light curve (use '-s est' to get an estimate of the depth of the transit). This command doesn't show computation time. ")
@@ -52,8 +52,15 @@ def main():
         gan = GenerativeAdversarialNetwork(input_pars)
         gan.train()
         gan.generate_and_plot()
-    elif args.atmosphere:
-        parser.error("atmospheric characterisation is not implemented yet; use --transit")
+    elif args.atmosphere == True:
+        parser.error("Use -a model or -a retrieve to specify what you want")
+    elif args.atmosphere == 'model':
+        from daneel.atmosphere import ForwardModel
+        model = ForwardModel(input_pars)
+        model.main()
+    elif args.atmosphere == 'retrieve':
+        ############ ciao Ludovica, qui inserisci la classe e le varie cose del punto F
+        print('ehilà')
 
     if not args.show:
         finish = datetime.now(timezone.utc)

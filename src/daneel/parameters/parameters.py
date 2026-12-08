@@ -45,6 +45,8 @@ class Parameters:
             update_paths('cnn')
         elif 'dream' in loaded:
             update_paths('dream')
+        elif 'atmosphere' in loaded:
+            update_paths('atmosphere')
 
         self._replace_none_strings(self.params)
 

@@ -1,0 +1,11 @@
+atmosphere:
+  dataset_path: 'assignments/assignment_3/atmosphere'
+  output_dir: 'outputs/forward_model'
+  equilibrium_temperature: 2409
+  planet_radius: 1.742
+  planet_mass: 1.17
+  star_temperature: 6396.07
+  star_radius: 1.5925753
+  fill_gases: 
+  gases: ['H20','CH4','CO','CO2']
+  abundances: [1e-4,1e-3,1e-7,1e-5]
