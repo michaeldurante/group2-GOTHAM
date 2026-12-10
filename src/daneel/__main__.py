@@ -59,8 +59,9 @@ def main():
         model = ForwardModel(input_pars)
         model.main()
     elif args.atmosphere == 'retrieve':
-        ############ ciao Ludovica, qui inserisci la classe e le varie cose del punto F
-        print('ehilà')
+        from daneel.atmosphere import AtmosphereRetrieval
+        r_model= AtmosphereRetrieval(input_pars)
+        r_model.run()
 
     if not args.show:
         finish = datetime.now(timezone.utc)

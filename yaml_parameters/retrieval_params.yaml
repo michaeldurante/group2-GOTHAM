@@ -1,0 +1,13 @@
+retrieval:
+  dataset_path: 'assignments/assignment_3/atmosphere'
+  output_dir: 'outputs/retrieval_model'
+  planet_radius: 1.742,
+  planet_mass: 1.17,
+  star_temperature: 6396.07,
+  star_radius: 1.5925753,
+  temp: 2409.0,
+  fill_ratio: 0.172,
+  fill_gases: 
+  gases: ['H20','CH4','CO','CO2']
+  abundances: [1e-5,1e-5,1e-8,1e-3]
+
