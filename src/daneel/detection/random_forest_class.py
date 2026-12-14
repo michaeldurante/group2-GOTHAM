@@ -31,7 +31,7 @@ class RandomForestDetection:
         self.use_scaler = p_dictionary.get('scalar', False)
         self.samples_per_class = p_dictionary.get('samples_per_class', 350)
         self.test_size = p_dictionary.get('test_size', 0.2)
-        self.output_dir = p_dictionary.get('output_dir', "./results_rf")
+        self.output_dir = p_dictionary.get('output_dir')
         self.min_samples_leaf = p_dictionary.get('min_samples_leaf', 1)
         self.max_features = p_dictionary.get('max_features', 'sqrt')
         self.bootstrap = p_dictionary.get('bootstrap', True)
@@ -146,7 +146,6 @@ class RandomForestDetection:
 
 
     def evaluate_with_optimal_threshold(self):
-
         self.proba = self.rf.predict_proba(self.X_test)[:, 1]
         fpr, tpr, thresholds = roc_curve(self.y_test, self.proba)
         j_scores = tpr - fpr

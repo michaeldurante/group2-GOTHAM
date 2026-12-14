@@ -36,9 +36,9 @@ class ForwardModel:
         self.output_file_dat = p_dictionary.get('output_file_dat', 'forward_model.dat')
         self.output_dir = p_dictionary.get('output_dir', 'outputs/forward_model')
 
-        self.temperature_profile = self.temperature_profile.lower()
         if len(self.gases) != len(self.abundances):
             raise ValueError('Gases and abundances in the yaml file must have the same size')
+        
         Path(self.output_dir).mkdir(parents=True, exist_ok=True)
 
 
@@ -48,15 +48,14 @@ class ForwardModel:
         OpacityCache().set_opacity_path(f"{self.chemistry_path}/xsecs")
 
 
-    def build_model(self):
-        '''poi metti bene if per i vari profili di temperatura da poter scegliere e da aggiungere al readme'''
-        iso_temp = Isothermal(T=self.equilib_temp)
-        guillot_temp = Guillot2010(T_irr=self.equilib_temp)
-
-        if True:
-            temp_profile = iso_temp
+    def build_model(self):        
+        self.temperature_profile = self.temperature_profile.lower()
+        if self.temperature_profile == 'isothermal':
+            temp_profile = Isothermal(T=self.equilib_temp)
+        elif (self.temperature_profile == 'guillot') | (self.temperature_profile == 'guillot2010'):
+            temp_profile = Guillot2010(T_irr=self.equilib_temp)
         else:
-            temp_profile = guillot_temp
+            raise ValueError('Invalid temperature profile, look at README for accepted profiles.')
 
         planet = Planet(planet_radius=self.planet_radius, planet_mass=self.planet_mass)
         star = BlackbodyStar(temperature=self.star_temp, radius=self.star_radius)

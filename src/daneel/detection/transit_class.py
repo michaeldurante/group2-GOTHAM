@@ -1,9 +1,12 @@
 import batman
 import numpy as np
 import matplotlib.pyplot as plt
+from pathlib import Path
 
 class TransitClass:
     def __init__(self, p_dictionary):
+        self.output_dir = p_dictionary.get('output_dir')
+        Path(self.output_dir).mkdir(parents=True, exist_ok=True)
 
         self.planets_data = []
         
@@ -11,7 +14,7 @@ class TransitClass:
 
             #Ignoring any root keys that do not contain a dictionary
             if not isinstance(params, dict):
-                print(f"Skipping '{planet_name}' as it does not contain a dictionary of parameters.")
+                # print(f"Skipping '{planet_name}' as it does not contain a dictionary of parameters.")
                 continue
 
             ''' use class 'Parameters' to load YAML file inside the transit model'''
@@ -39,11 +42,13 @@ class TransitClass:
                  "model": model}
             )
 
+
     def compute_lightcurve(self, planet):
         flux = planet['model'].light_curve(planet['params'])
         return flux
+
     
-    def plot_transit(self, show, output_file='lc.png'):
+    def plot_transit(self, show, output: str | None = None):
 
         '''compute the light curve and plot/save it'''
 
@@ -51,6 +56,9 @@ class TransitClass:
         if not self.planets_data: 
             print("ERROR: self.planets_data is empty")
             return
+
+        name = output or 'lightcurve.png'    # if None output is passed as argument it takes the default name to save the plot
+        output_file = self.output_dir / name
 
         fig, ax = plt.subplots(figsize=(8, 6))
         ax.axhline(1.0, color="0.6", lw=1, ls="--", label="Out-of-transit flux")
@@ -79,8 +87,9 @@ class TransitClass:
 
         print(f"Light curve saved to {output_file}")
 
+
     def get_transit_depth(self):
-        # Quick, approximate transit depth for an un-darkened stellar disc.
+        # Approximate transit depth for an un-darkened stellar disc.
         for planet in self.planets_data:
             estimate = planet['params'].rp**2
             print(f"Planet '{planet['name']}': Estimate of transit depth = {1 - estimate:.4f}") 

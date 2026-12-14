@@ -32,14 +32,13 @@ After installation, you can run daneel from the command line:
 
 ### Transit
 ```bash
-daneel -i <input_file> --transit [--output lightcurve.png] [-s]
+daneel -i <input_file> --transit [--output lightcurve.png] [-s [est]]
 ```
 
 ### Detection (methods: Random Forest or Convolutional Neural Network)
 ```bash
-daneel -i <input_file> --detect ['rf','cnn']
+daneel -i <input_file> --detect {'rf'|'cnn'}
 ```
-WARNING: this function cannot be called without specifying the preferred method.
 
 ### Generative Adversarial Network
 ```bash
@@ -52,6 +51,7 @@ In the current version of the package only the transit and detection models are 
 
 - `-i, --input`: Input parameter file (required)
 - `-t, --transit`: Generate a transit light curve from the YAML input
+    - `-s, --show`: Plot the lightcurve
 - `-d, --detect`: Train of a model to detect transit of exoplanets. Supported methods:
     - `rf`: Random Forest classifier
     - `cnn`: Convolutional Neural Network classifier

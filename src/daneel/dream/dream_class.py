@@ -18,7 +18,7 @@ def weights_init(m: nn.Module) -> None:
         nn.init.constant_(m.bias.data, 0.0)
 
 
-class Generator(nn.Module):
+class _Generator(nn.Module):
     """Maps latent vector (nz, 1, 1) -> square image (nc, 44, 44) with reduced checkerboard artifacts."""
 
     def __init__(self, nz: int, ngf: int, nc: int):
@@ -52,7 +52,7 @@ class Generator(nn.Module):
         return self.main(z)
     
 
-class Discriminator(nn.Module):
+class _Discriminator(nn.Module):
     """Classifies square (nc, 44, 44) light-curve representations."""
 
     def __init__(self, nc: int, ndf: int):
@@ -115,10 +115,10 @@ class GenerativeAdversarialNetwork:
         self.device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
         self.create_dataset()
 
-        self.netG = Generator(self.nz, self.ngf, self.nc).to(self.device)
+        self.netG = _Generator(self.nz, self.ngf, self.nc).to(self.device)
         self.netG.apply(weights_init)
 
-        self.netD = Discriminator(self.nc, self.ndf).to(self.device)
+        self.netD = _Discriminator(self.nc, self.ndf).to(self.device)
         self.netD.apply(weights_init)
 
     @staticmethod
@@ -264,7 +264,7 @@ class GenerativeAdversarialNetwork:
                 )
 
 
-    def generate_and_plot(self, output_path: str = "synthetic_light_curves.png"):
+    def generate_and_plot(self, output_path: str | None = None):
         """Reconstructs 1D flux and error arrays from 44x44 outputs and plots them."""
         n = self.num_samples 
         half_len = (self.image_size * self.image_size) // 2  # 968
@@ -327,7 +327,8 @@ class GenerativeAdversarialNetwork:
         axes[-1].set_xlabel(f"Time Cadence (0-{half_len - 1})")
 
         plt.tight_layout()
-        out_file = Path(self.output_dir) / output_path
+        name = output_path or "synthetic_light_curves.png"
+        out_file = Path(self.output_dir) / name
         plt.savefig(out_file, dpi=150)
         plt.close(fig)
         print(f"Saved reconstructed 1D light curves to: {out_file.resolve()}")

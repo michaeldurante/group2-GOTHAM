@@ -35,11 +35,21 @@ class Parameters:
         '''
         def update_paths(name):
             self.params = loaded.get(name, loaded)
+            if not 'dataset_path' in self.params:
+                if name == 'transit':
+                    self.params['dataset_path'] = '.'
+                else:
+                    raise ValueError('This task requires an additional file to work (see the README for further informations). Add the key "dataset_path" to the yaml file, pointing to the file.')
+            if not 'output_dir' in self.params:
+                self.params['output_dir'] = 'outputs'
+                print('All outputs will be saved in the directory "outputs". Not very elegant but it works. \nYou can change this in the yaml file by adding the key "output_dir".')
             dataset_path = (yaml_dir / self.params['dataset_path']).resolve()
             output_dir = (yaml_dir / self.params['output_dir']).resolve()
             self.params.update({'dataset_path': dataset_path, 'output_dir': output_dir})
-        
-        if 'detection' in loaded:
+
+        if 'transit' in loaded:
+            update_paths('transit')
+        elif 'detection' in loaded:
             update_paths('detection')
         elif 'cnn' in loaded:
             update_paths('cnn')
