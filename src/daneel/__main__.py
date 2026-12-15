@@ -16,10 +16,10 @@ def main():
 
     actions = parser.add_mutually_exclusive_group(required=True)
     actions.add_argument("-t", "--transit", nargs='?', const=True, default=None, choices=['show', 'est'], help="Plot a transit light curve")
-    actions.add_argument("-d", "--detect", nargs='?', const=True, default=None, choices=['rf', 'cnn'], help="Run exoplanet detection (use '-d rf' or '--detection rf' for Random Forest and '-d cnn' for Convolutional Neural Network)")
-    actions.add_argument("-a", "--atmosphere", nargs='?', const=True, default=None, choices=['model', 'retrieve'], help="Run atmospheric characterisation (creation )")
+    actions.add_argument("-d", "--detect", nargs='?', const=True, default=None, choices=['rf', 'cnn'], help="Run exoplanet detection (see README for supported methods)")
+    actions.add_argument("-a", "--atmosphere", nargs='?', const=True, default=None, choices=['model', 'retrieve'], help="Run atmospheric characterisation (see README for spectral modeling and retrieval)")
     actions.add_argument("--dream", action='store_true', help='Run Generative Adversarial Network and generate sample light curves')
-    parser.add_argument("-o", "--output", default=None, help="Output image for --transit")
+    parser.add_argument("-o", "--output", default=None, help="Output image for the chosen task (see README for supported tasks)")
     
     args = parser.parse_args()
 
@@ -28,10 +28,10 @@ def main():
         start = datetime.now(timezone.utc)
 
     input_pars = Parameters(args.input_file).params
-    show_plot = False
 
     if args.transit:
         from daneel.detection import TransitClass
+        show_plot = False
         transit = TransitClass(input_pars)
         if args.transit in ('show','est'):
             show_plot = True
@@ -54,11 +54,13 @@ def main():
         gan.train()
         gan.generate_and_plot(args.output)
     elif args.atmosphere == True:
-        parser.error("Use -a model or -a retrieve to specify what you want")
+        parser.error("Use -a model or -a retrieve to specify what kind of atmospheric characterisation")
     elif args.atmosphere == 'model':
         from daneel.atmosphere import ForwardModel
         model = ForwardModel(input_pars)
         model.main()
+        if args.output is not None:
+            model.save_binned_plot(args.output)
     elif args.atmosphere == 'retrieve':
         from daneel.atmosphere import AtmosphereRetrieval
         r_model= AtmosphereRetrieval(input_pars)

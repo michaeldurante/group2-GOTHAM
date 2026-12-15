@@ -1,6 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from pathlib import Path
+import random
 
 import taurex.log
 taurex.log.disableLogging()
@@ -29,7 +30,10 @@ class ForwardModel:
         self.fill_gases = p_dictionary.get('fill_gases', ['H2','He'])
         self.fill_ratio = p_dictionary.get('fill_ratio', 0.172)
         self.gases = p_dictionary.get('gases', [])
-        self.abundances = p_dictionary.get('abundances', np.empty(len(self.gases)))
+        if not 'abundances' in p_dictionary:
+            print('Random abundances will be sampled between 1e-2 and 1e-8. Add key "abundances" in the yaml file to use some specific values.')
+        random_abundances = [10 ** random.uniform(-8,-2) for _ in range(len(self.gases))]
+        self.abundances = p_dictionary.get('abundances', random_abundances)
         self.atm_min_pressure = p_dictionary.get('atm_min_pressure', 1e-3)
         self.atm_max_pressure = p_dictionary.get('atm_max_pressure', 1e6)
         self.n_layers = p_dictionary.get('n_layers', 100)
@@ -37,7 +41,7 @@ class ForwardModel:
         self.output_dir = p_dictionary.get('output_dir', 'outputs/forward_model')
 
         if len(self.gases) != len(self.abundances):
-            raise ValueError('Gases and abundances in the yaml file must have the same size')
+            raise ValueError('Gases and abundances keys in the yaml file must have the same size!')
         
         Path(self.output_dir).mkdir(parents=True, exist_ok=True)
 
@@ -48,7 +52,7 @@ class ForwardModel:
         OpacityCache().set_opacity_path(f"{self.chemistry_path}/xsecs")
 
 
-    def build_model(self):        
+    def build_model(self):
         self.temperature_profile = self.temperature_profile.lower()
         if self.temperature_profile == 'isothermal':
             temp_profile = Isothermal(T=self.equilib_temp)
@@ -64,7 +68,7 @@ class ForwardModel:
         for mol, vmr in zip(self.gases, self.abundances):
             chemistry.addGas(ConstantGas(molecule_name=mol, mix_ratio=vmr))
 
-        tm = TransmissionModel(planet=planet,
+        self.tm = TransmissionModel(planet=planet,
                                     temperature_profile=temp_profile,
                                     chemistry=chemistry,
                                     star=star,
@@ -72,10 +76,10 @@ class ForwardModel:
                                     atm_max_pressure=self.atm_max_pressure,
                                     nlayers=self.n_layers)
 
-        tm.add_contribution(AbsorptionContribution())
-        tm.build()
+        self.tm.add_contribution(AbsorptionContribution())
+        self.tm.build()
 
-        self.res = tm.model()
+        self.res = self.tm.model()
 
 
     def save_spectrum(self):
@@ -94,12 +98,34 @@ class ForwardModel:
             header='wavelength_um transit_depth_(Rp/Rs)^2 uncertainty',
             fmt="%.8e",
         )
-        # full_fig = plt.figure()
-        # plt.plot(np.log10(10000/native_grid),rprs)
-        # plt.show()
+
+
+    def save_binned_plot(self, output_file):
+        from taurex.binning import SimpleBinner
+        binned_fig = plt.figure()
+
+        #Make a logarithmic grid
+        wngrid = np.sort(10000/np.logspace(-0.4,1.1,1000))
+        bn = SimpleBinner(wngrid=wngrid)
+
+        bin_wn, bin_rprs,_,_  = bn.bin_model(self.tm.model(wngrid=wngrid))
+
+        png_filename = self.output_dir / output_file
+        plt.plot(10000./bin_wn,bin_rprs)
+        plt.xscale('log')
+        plt.xlabel(r'Wavelength [$\mu$m]')
+        plt.ylabel('Transit depth [$(R_p/R_{star})^2$]')
+
+        plt.title('Synthetic Transmission Spectrum')
+        plt.grid(True, which='both', alpha=0.2)
+
+        plt.tight_layout()
+        plt.savefig(png_filename, dpi=150)
+        plt.close(binned_fig)
 
 
     def main(self):
         self.load_xsecs()
         self.build_model()
         self.save_spectrum()
+        print(f'Ouput files saved in {self.output_dir}')

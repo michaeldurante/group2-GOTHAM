@@ -1,5 +1,11 @@
 # from .data_process import *       # alredy written inside the classes, maybe import from here in the future
 import importlib
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:   # added to maintain the auto completation in vscode and colors for classes and functions
+    from .transit_class import TransitClass
+    from .random_forest_class import RandomForestDetection
+    from .cnn_class import ConvolutionalNeuralNetwork
 
 # "ClassName": "python file without .py"
 _LAZY_IMPORTS = {
