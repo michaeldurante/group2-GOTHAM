@@ -5,7 +5,8 @@ retrieval:
   output_dir: 'outputs/retrieval_model'
 
   temperature_profile: 'guillot2010'
-  contributions: 
+  cia: True
+  rayleigh: True
   
   planet_name: WASP-121b
   planet_radius: 1.742
@@ -14,28 +15,26 @@ retrieval:
   star_radius: 1.5925753
   temp: 2409.0
 
-  num_live_points: 50
-  tol: 10
+  num_live_points: 100
+  tol: 0.5
 
   fit_parameters:
     planet_radius:
       bounds: [1.2, 2.2]
     T:
-      bounds: [1600.0, 2800.0]
-    # H20:
-    #   bounds: [0.00000001, 0.01]
-    # CH4:
-    #   bounds: [0.00000001, 0.01]
-    # CO:
-    #   bounds: [0.00000001, 0.01]
-    # CO2:
-    #   bounds: [0.00000001, 0.01]
+      bounds: [1200.0, 3000.0]
+    H2O:
+      bounds: [0.00000001, 0.1]
+    CH4:
+      bounds: [0.00000001, 0.1]
+    CO:
+      bounds: [0.00000001, 0.1]
+    CO2:
+      bounds: [0.00000001, 0.1]
     
-
 
   nlayers: 30
   fill_ratio: 0.172
   fill_gases: 
-  gases: ['H20','CH4','CO','CO2']
-  abundances: [2.484716e-05,4.615227e-05,1.213290e-08,2.076887e-03]
-
+  gases: ['H2O','CH4','CO','CO2']
+  abundances: [1.78e-05, 4.66e-08, 3.77e-2, 1.05e-06]

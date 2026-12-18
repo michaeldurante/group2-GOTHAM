@@ -1,27 +1,21 @@
 import numpy as np
-
-# import matplotlib
-# matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-
-import taurex.log
-# import contextlib
-# import io
 from pathlib import Path
 
+import taurex.log
 from taurex.temperature import Isothermal
 from taurex.temperature import Guillot2010
 from taurex.planet import Planet
 from taurex.stellar import BlackbodyStar
 from taurex.chemistry import TaurexChemistry, ConstantGas
 from taurex.model import TransmissionModel
-from taurex.contributions import AbsorptionContribution
+from taurex.contributions import AbsorptionContribution, CIAContribution, RayleighContribution, SimpleCloudsContribution
 from taurex.optimizer import NestleOptimizer
 from taurex.cache import OpacityCache, CIACache
-# from taurex.spectrum import ArraySpectrum
 from taurex.data.spectrum.observed import ObservedSpectrum
-# from taurex.binning import SimpleBinner
 from taurex.pressure import SimplePressureProfile
+
+import corner
 
 
 class AtmosphereRetrieval: 
@@ -51,6 +45,9 @@ class AtmosphereRetrieval:
         self.atm_min_pressure = p_dictionary.get('atm_min_pressure', 1e-3)
         self.atm_max_pressure = p_dictionary.get('atm_max_pressure', 1e6)
 
+        self.cia = p_dictionary.get('cia', False)
+        self.rayleigh = p_dictionary.get('rayleigh', False)
+
         Path(self.output_dir).mkdir(parents=True, exist_ok=True)
 
         spectrum_path = p_dictionary.get('spectrum_path')
@@ -71,9 +68,7 @@ class AtmosphereRetrieval:
             temp_profile = Guillot2010(T_irr=self.temp)
         else:
             raise ValueError('Invalid temperature profile, look at README for supported profiles.')
-        # iso_temp = Isothermal(T=self.temp)
-
-        # temp_profile = iso_temp
+        
         planet = Planet(planet_radius=self.planet_radius, planet_mass=self.planet_mass)
         star = BlackbodyStar(temperature=self.star_temperature, radius=self.star_radius)
 
@@ -95,18 +90,18 @@ class AtmosphereRetrieval:
             temperature_profile=temp_profile, 
             chemistry=chemistry,
             pressure_profile=press_profile
-            # atm_min_pressure=self.atm_min_pressure,
-            # atm_max_pressure=self.atm_max_pressure,
-            # nlayers=self.nlayers 
         )
-        self.tm.add_contribution(AbsorptionContribution()) 
+        self.tm.add_contribution(AbsorptionContribution())
+        self.tm.add_contribution(SimpleCloudsContribution(clouds_pressure=1e2))
+        if self.cia:
+            self.tm.add_contribution(CIAContribution(cia_pairs=['H2-H2', 'H2-He']))
+        elif self.rayleigh:
+            self.tm.add_contribution(RayleighContribution())
+        else:
+            pass
         self.tm.build()
 
-        # pressure_prof = getattr(self.tm, "pressureProfile", None)
-        # temp_prof = getattr(self.tm, "temperatureProfile", None)
-
         press_profile.compute_pressure_profile()
-
         chemistry.initialize_chemistry(
             nlayers=self.nlayers,
             temperature_profile=temp_profile,
@@ -117,9 +112,7 @@ class AtmosphereRetrieval:
             planet=planet, 
             nlayers=self.nlayers, 
             pressure_profile=press_profile.profile,
-            )
-        # temp_profile.planet = planet
-        
+            )        
         
         # print('Available fitting parameters:')
         # for name in sorted(self.tm.fittingParameters.keys()):
@@ -127,12 +120,6 @@ class AtmosphereRetrieval:
 
 
     def optimization(self):
-        # wngrid = np.sort(10000/np.linspace(1,5,50))
-        # bn = SimpleBinner(wngrid=wngrid)
-
-        # bin_obs= bn.bindown(self.obs.wavenumberGrid, self.obs.spectrum)
-        # errorbars = bn.bindown(self.obs.wavenumberGrid, self.obs.errorBar)
-
         self.obin = self.obs.create_binner()
         self.opt = NestleOptimizer(num_live_points=self.live_points)
         self.opt.set_model(self.tm)
@@ -153,7 +140,6 @@ class AtmosphereRetrieval:
             print(f'  {param.fit_name}: bounds = {param.boundaries}')
 
         taurex.log.disableLogging()
-        # with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
         self.solution = self.opt.fit()
         print("Fit completed")
 
@@ -161,11 +147,6 @@ class AtmosphereRetrieval:
     def plot(self, output_path: str | None = None):
         for solution, optimized_map, optimized_value, values in self.opt.get_solution():
             self.opt.update_model(optimized_map)
-            # plt.figure()
-            # plt.errorbar(self.obs.wavelengthGrid, self.obs.spectrum, self.obs.errorBar, label='Obs')
-            # plt.plot(self.obs.wavelengthGrid, self.obin.bin_model(self.tm.model(self.obs.wavenumberGrid))[1], label='TM')
-            # plt.legend()
-            # plt.show()
         fit_info = values[1][1]
         log_gases = {f'log_{g}' for g in self.gases}
         print("Best-fit values:")
@@ -181,6 +162,9 @@ class AtmosphereRetrieval:
                 )
             else:
                 print(f"{name} = {value:.4f} (-{sm:.2e} / +{sp:.2e})")
+                
+        ########## poi definisci le altre variabili qui per non portare fuori nomi giganti #########
+        wl = self.obs.wavelengthGrid
 
         output_name = 'retrieved_spectrum.dat'
         output_file = self.output_dir / output_name
@@ -204,8 +188,9 @@ class AtmosphereRetrieval:
             label="Original spectrum",
         )
         ax1.plot(self.obs.wavelengthGrid, self.obin.bin_model(self.tm.model(self.obs.wavenumberGrid))[1], lw=1.8, label="Best fit")
-        ax1.set_xscale("log")
+        # ax1.set_xscale("log")
         ax1.set_ylabel(r"Transit depth [$(R_p/R_{star})^2$]")
+        ax1.set_xlim(wl.min(), wl.max())
         ax1.set_title(f'{self.planet_name} - Spectrum and best fit')
         ax1.grid(True, which="both", alpha=0.2)
         ax1.legend(loc="upper left")
@@ -224,20 +209,111 @@ class AtmosphereRetrieval:
             alpha=0.8,
             color="tab:red",
         )
-        ax2.set_xscale("log")
+        # ax2.set_xscale("log")
         ax2.set_xlabel(r"Wavelength [$\mu$m]")
         ax2.set_ylabel("Residuals")
         ax2.grid(True, which="both", alpha=0.2)
 
         plt.tight_layout()
-        name = output_path or "spectrum_retrieve.png"
+        name = output_path or "spectrum_retrieved.png"
         out_file = self.output_dir / name
         plt.savefig(out_file)
         plt.close()
 
 
+    def plot_corner(self, output_path: str = "corner_plot.png"):
+        nestle_res = self.opt._nestle_output["solution"]
+        samples = nestle_res["samples"] if "samples" in nestle_res else nestle_res["tracedata"]
+        weights = nestle_res["weights"]
+
+        gas_abund = dict(zip(self.gases, self.abundances))
+        truths = []
+        labels = []
+        for name in self.opt.fit_names:
+            if name == "planet_radius":
+                labels.append(r"$R_p$ [$R_J$]")
+                truths.append(self.planet_radius)
+            elif name in ('T', 'T_irr'):
+                truths.append(self.temp)
+                if name == "T_irr":
+                    labels.append(r"$T_{\mathrm{irr}}$ [K]")
+                elif name == "T":
+                    labels.append(r"$T$ [K]")
+            elif name.startswith("log_"):
+                labels.append(rf"$\log_{{10}}(\mathrm{{{name[4:]}}})$")
+                mol = name[4:]
+                val = gas_abund.get(mol)
+                truths.append(np.log10(val) if val is not None else None)
+            else:
+                labels.append(name)
+                truths.append(None)
+
+        fig = corner.corner(
+            samples,
+            weights=weights,
+            labels=labels,
+            truths=truths,
+            truth_color="tab:orange",
+            range=[0.999] * samples.shape[1],
+            quantiles=[0.16, 0.5, 0.84],
+            show_titles=True,
+            title_fmt=".3f",
+            title_kwargs={"fontsize": 10},
+            bins=25,
+            smooth=1.0,
+            color="tab:blue",
+            fill_contours=True,
+            levels=(0.68, 0.95),
+        )
+
+        out_file = Path(self.output_dir) / output_path
+        fig.savefig(out_file, dpi=150, bbox_inches="tight")
+        plt.close(fig)
+        print(f"Corner plot saved to {out_file}")
+
+        np.savez(
+            Path(self.output_dir) / "posteriors.npz",
+            samples=samples,
+            weights=weights,
+            names=np.array(self.opt.fit_names),
+        )
+
+
     def run(self):
         self.load_xsecs()
         self.build_tm()
-        # self.loading_data()
         self.optimization()
+        self.plot_corner()
+
+
+
+
+
+    '''test if model pre fit is similar to the spectrum, before fitting'''
+    def _plot_forward(self, output_path: str = "forward_check.png"):
+        self.obin = self.obs.create_binner()
+        _, model_binned, _, _ = self.obin.bin_model(
+            self.tm.model(self.obs.wavenumberGrid)
+        )
+
+        wl = self.obs.wavelengthGrid
+        plt.figure(figsize=(8, 4.5))
+        plt.errorbar(
+            wl,
+            self.obs.spectrum,
+            yerr=self.obs.errorBar,
+            fmt=".",
+            markersize=3,
+            elinewidth=0.8,
+            alpha=0.8,
+            label="Observed (Gapp+25)",
+        )
+        plt.plot(wl, model_binned, lw=1.5, color="tab:orange", label="Forward model")
+        plt.xlim(wl.min(), wl.max())
+        plt.xlabel(r"Wavelength [$\mu$m]")
+        plt.ylabel(r"Transit depth [$(R_p/R_{\star})^2$]")
+        plt.title(f"{self.planet_name} - Forward model check")
+        plt.grid(True, alpha=0.2)
+        plt.legend()
+        plt.tight_layout()
+        plt.savefig(Path(self.output_dir) / output_path)

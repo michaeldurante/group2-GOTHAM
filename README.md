@@ -100,7 +100,7 @@ daneel -i yaml_parameters/params.yaml --atmosphere model
 daneel -i yaml_parameters/params.yaml --atmosphere model -o binned_model.png
 
 # Run atmospheric characterization, retrieve planet parameters
-daneel -i yaml_parameters/params.yaml --atmosphere retrieve
+daneel -i yaml_parameters/params.yaml --atmosphere retrieve -o spectrum.png
 ```
 
 ## Input File Format
@@ -138,10 +138,13 @@ TLDR: we suggest using the yaml files in the `yaml_parameters` folder as templat
 - TODO: save generator, discriminator of the model and the data of the generated lightcurves
 
 ### Atmosphere model (-a model)
-- file containing the generated transmission spectrum (_forward_model.dat_)
+- file containing the generated transmission spectrum (_forward_spectrum.dat_)
 - plot of the generated transmission spectrum, only if `--output` is provided (_name_provided_in_the_output.png_)
 
 ### Atmosphere model (-a retrieve)
+- file containing: wavelength, original spectrum, errors, retrieved model (_retrieved_model.dat_)
+- plot of the retrieved transmission spectrum imposed over the original one (_spectrum_retrieved.png_ or provided with --output)
+- corner plot with comparison with prior (_corner_plot.png_)
 - 
 
 ## Development
