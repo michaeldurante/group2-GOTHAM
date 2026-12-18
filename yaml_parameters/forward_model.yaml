@@ -10,3 +10,4 @@ atmosphere:
   gases: ['H20','CH4','CO','CO2']
   abundances: [1e-4,1e-3,1e-7,1e-5]
   temperature_profile: 'Guillot2010'
+  contributions:

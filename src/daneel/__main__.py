@@ -65,6 +65,7 @@ def main():
         from daneel.atmosphere import AtmosphereRetrieval
         r_model= AtmosphereRetrieval(input_pars)
         r_model.run()
+        r_model.plot(args.output)
 
     if args.transit not in ('show','est'):
         finish = datetime.now(timezone.utc)

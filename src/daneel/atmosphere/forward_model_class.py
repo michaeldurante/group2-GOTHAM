@@ -59,7 +59,7 @@ class ForwardModel:
         elif (self.temperature_profile == 'guillot') | (self.temperature_profile == 'guillot2010'):
             temp_profile = Guillot2010(T_irr=self.equilib_temp)
         else:
-            raise ValueError('Invalid temperature profile, look at README for accepted profiles.')
+            raise ValueError('Invalid temperature profile, look at README for supported profiles.')
 
         planet = Planet(planet_radius=self.planet_radius, planet_mass=self.planet_mass)
         star = BlackbodyStar(temperature=self.star_temp, radius=self.star_radius)

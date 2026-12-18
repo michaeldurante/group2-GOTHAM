@@ -1,27 +1,41 @@
 retrieval:
-  dataset_path: 'assignments/assignment_3/atmosphere' 
-  spectrum_path: 'assignments/assignment_3/WASP121b_assignment3_taskA_spectrum.dat'
+  dataset_path: 'assignments/assignment_3/atmosphere'
+# sistemare il path per lo spettro per renderlo globale
+  spectrum_path: 'assignments/assignment_3/WASP121b_spectrum_assignment3_taskB.dat'
   output_dir: 'outputs/retrieval_model'
-  
-  planet_radius: 1.742 
-  #planet_mass: 1.17 
-  #star_temperature: 6396.07 
-  #star_radius: 1.5925753 
-  #temp: 2409.0
 
-  num_live_points: 1
-  tol: 10.0
+  temperature_profile: 'guillot2010'
+  contributions: 
+  
+  planet_name: WASP-121b
+  planet_radius: 1.742
+  planet_mass: 1.17 
+  star_temperature: 6396.07 
+  star_radius: 1.5925753
+  temp: 2409.0
+
+  num_live_points: 50
+  tol: 10
 
   fit_parameters:
     planet_radius:
       bounds: [1.2, 2.2]
-    #T:
-      #bounds: [1200.0, 2800.0]
+    T:
+      bounds: [1600.0, 2800.0]
+    # H20:
+    #   bounds: [0.00000001, 0.01]
+    # CH4:
+    #   bounds: [0.00000001, 0.01]
+    # CO:
+    #   bounds: [0.00000001, 0.01]
+    # CO2:
+    #   bounds: [0.00000001, 0.01]
+    
 
 
-  nlayers: 100
+  nlayers: 30
   fill_ratio: 0.172
   fill_gases: 
-  gases: ['H20'] #'CH4','CO','CO2'
-  abundances: [1e-5] #,1e-5,1e-8,1e-3
+  gases: ['H20','CH4','CO','CO2']
+  abundances: [2.484716e-05,4.615227e-05,1.213290e-08,2.076887e-03]
 

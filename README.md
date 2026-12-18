@@ -49,6 +49,9 @@ daneel -i <input_file> --dream [--output synthetic_light_curves.png]
 ```bash
 daneel -i <input_file> -a {model|retrieve} [--output]
 ```
+Supported temperature profile:
+- Isothermal
+- Guillot2010
 
 ### Command-line options (and optional commands)
 
