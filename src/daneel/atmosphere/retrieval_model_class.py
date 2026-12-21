@@ -47,6 +47,7 @@ class AtmosphereRetrieval:
 
         self.cia = p_dictionary.get('cia', False)
         self.rayleigh = p_dictionary.get('rayleigh', False)
+        self.clouds = p_dictionary.get('clouds', False)
 
         Path(self.output_dir).mkdir(parents=True, exist_ok=True)
 
@@ -68,7 +69,9 @@ class AtmosphereRetrieval:
             temp_profile = Guillot2010(T_irr=self.temp)
         else:
             raise ValueError('Invalid temperature profile, look at README for supported profiles.')
-        
+
+        # print(temp_profile)
+
         planet = Planet(planet_radius=self.planet_radius, planet_mass=self.planet_mass)
         star = BlackbodyStar(temperature=self.star_temperature, radius=self.star_radius)
 
@@ -92,7 +95,8 @@ class AtmosphereRetrieval:
             pressure_profile=press_profile
         )
         self.tm.add_contribution(AbsorptionContribution())
-        self.tm.add_contribution(SimpleCloudsContribution(clouds_pressure=1e2))
+        if self.clouds:
+            self.tm.add_contribution(SimpleCloudsContribution(clouds_pressure=1e2))
         if self.cia:
             self.tm.add_contribution(CIAContribution(cia_pairs=['H2-H2', 'H2-He']))
         elif self.rayleigh:
