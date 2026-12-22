@@ -14,7 +14,7 @@ Temperature profile: Isothermal
 Temperature (K): 2350.0 (Delrez+16 T_eq: 2350.0)
 Min pressure (Pa): 0.001
 Max pressure (Pa): 1000000.0
-Number of layers: 40
+Number of layers: 50
 
 [Chemistry]
 Fill gases: H2, He
@@ -29,12 +29,12 @@ Active gases (VMR):
 Contributions: Absorption
 
 [Retrieved values]
-  planet_radius_ret: 1.7333 (-0.00075 / +0.00059)
-  T_ret: 2138.01 (-8.5e+01 / +1.5e+02)
-  H2O_ret: 1.910234e-09 (-3.01e-10 / +4.31e-10), log10: -8.719 (-0.07 / +0.09)
-  CH4_ret: 7.180077e-12 (-5.28e-12 / +1.84e-11), log10: -11.144 (-0.58 / +0.55)
-  CO_ret: 6.188668e-08 (-2.21e-08 / +2.42e-08), log10: -7.208 (-0.19 / +0.14)
-  CO2_ret: 3.485001e-11 (-8.45e-12 / +1.03e-11), log10: -10.458 (-0.12 / +0.11)
+  planet_radius_ret: 1.6849 (-0.0021 / +0.0011)
+  T_ret: 2049.44 (-3.7e+01 / +9.1e+01)
+  H2O_ret: 2.829008e-07 (-5.95e-08 / +7.42e-08), log10: -6.548 (-0.10 / +0.10)
+  CH4_ret: 4.387525e-11 (-4.07e-11 / +8.82e-10), log10: -10.358 (-1.14 / +1.32)
+  CO_ret: 2.582679e-04 (-8.22e-05 / +7.39e-05), log10: -3.588 (-0.17 / +0.11)
+  CO2_ret: 3.962320e-09 (-1.16e-09 / +1.35e-09), log10: -8.402 (-0.15 / +0.13)
 
 [Published references]
   log10(H2O): PETRA -5.74 (+/-0.12), NEMESIS day -8.44 (+2.29/-2.21), night -3.13 (+1.33/-1.32)
