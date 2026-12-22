@@ -1,0 +1,43 @@
+Model & Literature Reference Values (Task D)
+
+[Planetary parameters]
+Planet radius (r_jup): 1.75 (Bourrier+20: 1.75 +/- 0.04)
+Planet mass (m_jup): 1.16 (Bourrier+20: 1.16 +/- 0.07)
+
+[Stellar parameters]
+Stellar model: BlackbodyStar
+Star temperature (K): 6460.0
+Star radius (r_sun): 1.458
+
+[Pressure and temperature]
+Temperature profile: Isothermal
+Temperature (K): 2350.0 (Delrez+16 T_eq: 2350.0)
+Min pressure (Pa): 0.001
+Max pressure (Pa): 1000000.0
+Number of layers: 40
+
+[Chemistry]
+Fill gases: H2, He
+He/H2 ratio: 0.172
+Active gases (VMR):
+  H2O   : 1.000000e-05
+  CH4   : 1.000000e-07
+  CO    : 1.000000e-03
+  CO2   : 1.000000e-06
+
+[Model]
+Contributions: Absorption
+
+[Retrieved values]
+  planet_radius_ret: 1.7333 (-0.00075 / +0.00059)
+  T_ret: 2138.01 (-8.5e+01 / +1.5e+02)
+  H2O_ret: 1.910234e-09 (-3.01e-10 / +4.31e-10), log10: -8.719 (-0.07 / +0.09)
+  CH4_ret: 7.180077e-12 (-5.28e-12 / +1.84e-11), log10: -11.144 (-0.58 / +0.55)
+  CO_ret: 6.188668e-08 (-2.21e-08 / +2.42e-08), log10: -7.208 (-0.19 / +0.14)
+  CO2_ret: 3.485001e-11 (-8.45e-12 / +1.03e-11), log10: -10.458 (-0.12 / +0.11)
+
+[Published references]
+  log10(H2O): PETRA -5.74 (+/-0.12), NEMESIS day -8.44 (+2.29/-2.21), night -3.13 (+1.33/-1.32)
+  log10(CO):  PETRA -2.34 (+/-0.34), NEMESIS -1.08 (+0.05/-0.08)
+  log10(CO2): NEMESIS day -8.64 (+1.99/-1.99), night -8.8 (+1.64/-1.64)
+  log10(CH4): not reported in Gapp et al. (2025)
