@@ -5,18 +5,18 @@ Article link: https://iopscience.iop.org/article/10.3847/1538-3881/ad9c6e/pdf
 Instrument: JWST/NIRSpec G395H (range: 2.54-5.15 um with a gap between NRS1 and NRS2 (3.72-3.82 um))
 
 [Planetary parameters]
-Planet radius (r_jup): 1.75 ± 0.04  (V. Bourrier et al. 2020)
-Planet mass (m_jup): 1.16 ± 0.07    (V. Bourrier et al. 2020)
-Orbital period (days): 1.274925     (V. Bourrier et al. 2020)
-Equilibrium temperature (K): 2350   (L. Delrez et al. 2016)
-Eccentricity: 0                     (V. Bourrier et al. 2020)
-Argument of periapsis: 90°          (V. Bourrier et al. 2020)
+Planet radius (r_jup): 1.75 ± 0.04      (V. Bourrier et al. 2020)
+Planet mass (m_jup): 1.16 ± 0.07        (V. Bourrier et al. 2020)
+Orbital period (days): 1.274925         (V. Bourrier et al. 2020)
+Equilibrium temperature (K): 2350       (L. Delrez et al. 2016)
+Eccentricity: 0                         (V. Bourrier et al. 2020)
+Argument of periapsis: 90°              (V. Bourrier et al. 2020)
 
 [Stellar parameters]
-Spectral type : F-type              (V. Bourrier et al. 2020)
-Star mass, radius and temperature are not explicitly reported in the paper
-
-[Fit results]
+Spectral type : F-type                  (V. Bourrier et al. 2020)
+Stellar T: 6460.0 ±140.0 K              (Delrez et al. (2016) / Exoplanet catalogues)
+Stellar radius: 1.458 ±0.03 R_Sun       (Delrez et al. (2016) / Exoplanet catalogues)
+Stellar mass: 1.353 +0.06/-0.079 M_sun  (Delrez et al. (2016) / Exoplanet catalogues)
 Semi-major axis (a/R_star): 3.7844 ± 0.0068
 Quadratic limb darkening:
     - u1 = 0.0479 ± 0.0059, u2 = 0.102 ± 0.010 (NRS1)
