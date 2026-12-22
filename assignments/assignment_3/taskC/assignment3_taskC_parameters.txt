@@ -1,0 +1,37 @@
+Truth Values from TaskA
+
+[Planetary parameters]
+Planet radius (r_jup): 1.742
+Planet mass (m_jup): 1.17
+
+[Stellar parameters]
+Stellar model: BlackbodyStar
+Star temperature (K): 6396.07
+Star radius (r_sun): 1.5925753
+
+[Pressure and temperature]
+Temperature profile: Isothermal
+Temperature (K): 2409.0
+Min pressure (Pa): 0.001
+Max pressure (Pa): 1000000.0
+Number of layers: 30
+
+[Chemistry]
+Fill gases: H2, He
+He/H2 ratio: 0.172
+Active gases (VMR):
+  H2O   : 2.327809e-08
+  CH4   : 4.964923e-08
+  CO    : 8.407971e-05
+  CO2   : 9.995591e-06
+
+[Model]
+Contributions: Absorption
+
+[Retrieved values]
+  planet_radius_ret: 1.74143 (-0.00012 / +0.00011), truth: 1.742
+  T_ret: 2421.75 (-2.4 / +2.5), truth: 2409.0
+  H2O_ret: 2.456273e-08 (-3.80e-10 / +4.11e-10), truth: 2.327809e-08
+  CH4_ret: 4.984668e-08 (-7.40e-10 / +6.95e-10), truth: 4.964923e-08
+  CO_ret: 1.026955e-04 (-2.77e-06 / +2.90e-06), truth: 8.407971e-05
+  CO2_ret: 9.577149e-06 (-1.42e-07 / +1.43e-07), truth: 9.995591e-06
