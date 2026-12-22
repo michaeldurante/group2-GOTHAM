@@ -14,16 +14,16 @@ Temperature profile: Isothermal
 Temperature (K): 2409
 Min pressure (Pa): 0.001
 Max pressure (Pa): 1000000.0
-Number of layers: 20
+Number of layers: 30
 
 [Chemistry]
 Fill gases: H2, He
 He/H2 ratio: 0.172
 Active gases (VMR):
-  H2O   : 2.165828e-07
-  CH4   : 7.034995e-03
-  CO    : 1.318686e-07
-  CO2   : 3.400581e-05
+  H2O   : 2.327809e-08
+  CH4   : 4.964923e-08
+  CO    : 8.407971e-05
+  CO2   : 9.995591e-06
 
 [Model]
 Contributions: Absorption
