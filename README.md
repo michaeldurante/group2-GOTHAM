@@ -47,7 +47,7 @@ daneel -i <input_file> --dream [--output synthetic_light_curves.png]
 
 ### Atmospheric characterisation (modeling and retrieving with Taurex)
 ```bash
-daneel -i <input_file> -a {model|retrieve} [--output]
+daneel -i <input_file> -a {model|retrieve} [--output transmission_spectrum.png]
 ```
 Supported temperature profile:
 - Isothermal
@@ -70,7 +70,7 @@ Supported temperature profile:
     - `--transit`: Batman generated lightcurve (default: *lightcurve.png*)
     - `--dream`: GAN generated lightcurves (default: *synthetic_light_curves.png*)
     - `-a model`: Save the binned model only if `--output` is given
-    - `-a retrieve`: TODO
+    - `-a retrieve`: Save the model shown over the original spectrum (default _spectrum_retrieved.png_)
 
 ### Examples
 
@@ -144,11 +144,10 @@ TLDR: we suggest using the yaml files in the `yaml_parameters` folder as templat
 ### Atmosphere model (-a retrieve)
 - file containing: wavelength, original spectrum, errors, retrieved model (_retrieved_model.dat_)
 - plot of the retrieved transmission spectrum imposed over the original one (_spectrum_retrieved.png_ or provided with --output)
-- corner plot with comparison with prior (_corner_plot.png_)
-- 
+- corner plot with prior comparison (_corner_plot.png_)
+- posteriors of the parameters for further analysis (_posteriors.npz_)
 
 ## Development
-
 Run the test suite and style checks with:
 
 ```bash

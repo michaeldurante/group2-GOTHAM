@@ -70,8 +70,6 @@ class AtmosphereRetrieval:
         else:
             raise ValueError('Invalid temperature profile, look at README for supported profiles.')
 
-        # print(temp_profile)
-
         planet = Planet(planet_radius=self.planet_radius, planet_mass=self.planet_mass)
         star = BlackbodyStar(temperature=self.star_temperature, radius=self.star_radius)
 
@@ -79,9 +77,7 @@ class AtmosphereRetrieval:
         if self.gases and self.abundances:
             for molecule, mix_ratio in zip(self.gases, self.abundances): 
                 chemistry.addGas(ConstantGas(molecule_name=molecule, mix_ratio=mix_ratio))
-        # elif self.gases:
-        #     for molecule in self.gases:
-        #         chemistry.addGas(ConstantGas(molecule_name=molecule, mix_ratio=1e-4))
+
         press_profile = SimplePressureProfile(
             nlayers=self.nlayers,
             atm_min_pressure=self.atm_min_pressure,
@@ -117,10 +113,6 @@ class AtmosphereRetrieval:
             nlayers=self.nlayers, 
             pressure_profile=press_profile.profile,
             )        
-        
-        # print('Available fitting parameters:')
-        # for name in sorted(self.tm.fittingParameters.keys()):
-        #     print(f'  {name}')
 
 
     def optimization(self):
@@ -167,7 +159,6 @@ class AtmosphereRetrieval:
             else:
                 print(f"{name} = {value:.4f} (-{sm:.2e} / +{sp:.2e})")
                 
-        ########## poi definisci le altre variabili qui per non portare fuori nomi giganti #########
         wl = self.obs.wavelengthGrid
 
         output_name = 'retrieved_spectrum.dat'
@@ -192,7 +183,6 @@ class AtmosphereRetrieval:
             label="Original spectrum",
         )
         ax1.plot(self.obs.wavelengthGrid, self.obin.bin_model(self.tm.model(self.obs.wavenumberGrid))[1], lw=1.8, label="Best fit")
-        # ax1.set_xscale("log")
         ax1.set_ylabel(r"Transit depth [$(R_p/R_{star})^2$]")
         ax1.set_xlim(wl.min(), wl.max())
         ax1.set_title(f'{self.planet_name} - Spectrum and best fit')
@@ -213,7 +203,6 @@ class AtmosphereRetrieval:
             alpha=0.8,
             color="tab:red",
         )
-        # ax2.set_xscale("log")
         ax2.set_xlabel(r"Wavelength [$\mu$m]")
         ax2.set_ylabel("Residuals")
         ax2.grid(True, which="both", alpha=0.2)
