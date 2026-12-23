@@ -1,7 +1,7 @@
 retrieval:
   dataset_path: 'assignments/assignment_3/atmosphere'
 # sistemare il path per lo spettro per renderlo globale
-  spectrum_path: 'assignments/assignment_3/WASP121b_spectrum_assignment3_taskB.dat'
+  spectrum_path: 'assignments/assignment_3/taskB/WASP121b_spectrum_assignment3_taskB.dat'
   output_dir: 'outputs/retrieval_model'
 
   temperature_profile: 'isothermal'
@@ -16,7 +16,7 @@ retrieval:
   star_radius: 1.5925753
   temp: 2409.0
 
-  num_live_points: 200
+  num_live_points: 50
   tol: 0.5
 
   fit_parameters:
