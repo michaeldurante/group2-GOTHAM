@@ -1,8 +1,8 @@
 Model & Literature Reference Values (Task D)
 
 [Planetary parameters]
-Planet radius (r_jup): 1.75 (Bourrier+20: 1.75 +/- 0.04)
-Planet mass (m_jup): 1.16 (Bourrier+20: 1.16 +/- 0.07)
+Planet radius (r_jup): 1.75 (Bourrier: 1.75 +/- 0.04)
+Planet mass (m_jup): 1.16 (Bourrier: 1.16 +/- 0.07)
 
 [Stellar parameters]
 Stellar model: BlackbodyStar
@@ -11,7 +11,7 @@ Star radius (r_sun): 1.458
 
 [Pressure and temperature]
 Temperature profile: Isothermal
-Temperature (K): 2350.0 (Delrez+16 T_eq: 2350.0)
+Temperature (K): 2350.0 (Delrez: 2350.0)
 Min pressure (Pa): 0.001
 Max pressure (Pa): 1000000.0
 Number of layers: 50
